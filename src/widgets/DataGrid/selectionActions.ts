@@ -1,9 +1,11 @@
+import { toast } from 'react-toastify';
 import api from '../../api';
 import { notify, notifyAPIError, notifyError } from '../../notify';
 import { useDataset } from '../../stores/dataset';
 import type { Sorting } from '../../stores/dataset';
 import type { DataColumn, TableView } from '../../types';
 import { FetchText, getColumnTexts, getRowsInTableOrder, toLines } from './rowTexts';
+import { whileRunning } from './whileRunning';
 
 const fetchText: FetchText = (columnKey, row) =>
     api.table.getCell({
@@ -11,6 +13,15 @@ const fetchText: FetchText = (columnKey, row) =>
         row,
         generationId: useDataset.getState().generationID,
     });
+
+/**
+ * Show a message while a task runs that takes a while, the fetching of the full texts
+ * of many rows: `whileRunning(task, showProgress('...'))`.
+ */
+const showProgress = (message: string) => () => {
+    const id = toast.loading(message);
+    return () => toast.dismiss(id);
+};
 
 const notifyFailure = (error: unknown, message: string) => {
     console.error(error);
@@ -36,7 +47,10 @@ export const copySelectedValues = async (
     if (rows.length === 0) return;
 
     try {
-        const texts = await getColumnTexts(column, columnData, rows, fetchText);
+        const texts = await whileRunning(
+            getColumnTexts(column, columnData, rows, fetchText),
+            showProgress(`Copying ${rows.length} Values...`)
+        );
         await navigator.clipboard.writeText(toLines(texts));
         notify(
             texts.length === 1
