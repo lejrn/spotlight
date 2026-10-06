@@ -1,7 +1,7 @@
 """basic user itections to be used during tests"""
 
 import time
-from typing import List
+from typing import List, Tuple
 
 from selenium.webdriver import ActionChains
 from selenium.webdriver.common.by import By
@@ -107,3 +107,40 @@ def record_clipboard(driver: WebDriver) -> None:
 def get_copied_texts(driver: WebDriver) -> List[str]:
     """get the texts that were copied since `record_clipboard`"""
     return driver.execute_script("return window.__copiedTexts")  # type: ignore[no-any-return]
+
+
+def record_downloads(driver: WebDriver) -> None:
+    """
+    record the files the app saves (the name and the content) instead of letting the
+    browser store them, so that a test can read them and does not depend on the settings
+    of the browser
+    """
+    driver.execute_script(
+        """
+        window.__downloads = [];
+        const createObjectURL = URL.createObjectURL;
+        URL.createObjectURL = (blob) => {
+            window.__downloads.push({ blob, name: null });
+            return createObjectURL.call(URL, blob);
+        };
+        const dispatchEvent = HTMLAnchorElement.prototype.dispatchEvent;
+        HTMLAnchorElement.prototype.dispatchEvent = function (event) {
+            const download = window.__downloads[window.__downloads.length - 1];
+            if (download && this.download) download.name = this.download;
+            return dispatchEvent.call(this, event);
+        };
+        """
+    )
+
+
+def get_downloads(driver: WebDriver) -> List[Tuple[str, str]]:
+    """get the names and the texts of the files saved since `record_downloads`"""
+    downloads = driver.execute_async_script(
+        """
+        const done = arguments[arguments.length - 1];
+        Promise.all(
+            window.__downloads.map(async ({ blob, name }) => [name, await blob.text()])
+        ).then(done);
+        """
+    )
+    return [(name, text) for name, text in downloads]

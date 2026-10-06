@@ -5,10 +5,12 @@ import {
     formatLocalDateTime,
     formatValue,
     getColumnTexts,
+    getCsvFileName,
     getRowsInTableOrder,
     hasTextValues,
     isTruncated,
     mapWithConcurrency,
+    toCsv,
     toLines,
 } from './rowTexts';
 
@@ -311,5 +313,62 @@ describe('toLines', () => {
     });
     it('replaces a line break in a text by a space', () => {
         expect(toLines(['a\nb', 'c\r\nd', 'e\rf'])).toBe('a b\nc d\ne f');
+    });
+});
+
+describe('toCsv', () => {
+    it('writes the header and a row for each row, each ended by CRLF', () => {
+        expect(
+            toCsv(
+                ['id', 'n'],
+                [
+                    ['a', '1'],
+                    ['b', '2'],
+                ]
+            )
+        ).toBe('id,n\r\na,1\r\nb,2\r\n');
+    });
+    it('writes only the header if there are no rows', () => {
+        expect(toCsv(['id', 'n'], [])).toBe('id,n\r\n');
+    });
+    it('quotes a field with a comma, a quote or a line break', () => {
+        expect(
+            toCsv(['x'], [['a,b'], ['say "hi"'], ['two\nlines'], ['cr\rhere']])
+        ).toBe('x\r\n"a,b"\r\n"say ""hi"""\r\n"two\nlines"\r\n"cr\rhere"\r\n');
+    });
+    it('quotes the names in the header like the values', () => {
+        expect(toCsv(['a,b', 'c'], [['1', '']])).toBe('"a,b",c\r\n1,\r\n');
+    });
+    it('keeps text in other alphabets as it is', () => {
+        expect(toCsv(['λόγος'], [['γειά σου, κόσμε']])).toBe(
+            'λόγος\r\n"γειά σου, κόσμε"\r\n'
+        );
+    });
+});
+
+describe('getCsvFileName', () => {
+    it('names the file after the dataset file', () => {
+        expect(getCsvFileName('table.csv')).toBe('table-selected-rows.csv');
+        expect(getCsvFileName('tallymarks_dataset.h5')).toBe(
+            'tallymarks_dataset-selected-rows.csv'
+        );
+        expect(getCsvFileName('my.data.set.parquet')).toBe(
+            'my.data.set-selected-rows.csv'
+        );
+        expect(getCsvFileName('no-extension')).toBe('no-extension-selected-rows.csv');
+        expect(getCsvFileName('pd.DataFrame')).toBe('pd.DataFrame-selected-rows.csv');
+    });
+    it('uses the name of the file without its folders', () => {
+        expect(getCsvFileName('data/tables/table.csv')).toBe('table-selected-rows.csv');
+        expect(getCsvFileName('C:\\data\\table.csv')).toBe('table-selected-rows.csv');
+    });
+    it('keeps letters of other alphabets and replaces characters that a file name cannot have', () => {
+        expect(getCsvFileName('таблица.csv')).toBe('таблица-selected-rows.csv');
+        expect(getCsvFileName('a:b?c.csv')).toBe('a_b_c-selected-rows.csv');
+    });
+    it('has a name if the dataset has none', () => {
+        expect(getCsvFileName()).toBe('spotlight-selected-rows.csv');
+        expect(getCsvFileName('')).toBe('spotlight-selected-rows.csv');
+        expect(getCsvFileName('.csv')).toBe('spotlight-selected-rows.csv');
     });
 });

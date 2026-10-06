@@ -113,3 +113,21 @@ Long texts are copied in full.
 The values of text, number, boolean, date and category columns can be copied.
 A date is copied in ISO 8601 format in the time zone of the browser, with its offset from UTC (for example `2026-03-01T00:01:00+01:00`), so it shows the day and the time the table shows.
 Rows can be selected in the table and in the plots, for example with `ctrl` and `shift` click, a rectangle or a lasso.
+
+## Exporting Rows
+
+The selected rows can be saved as a CSV file with the `Export` button at the top right of the **data table**, next to the visibility settings.
+The file has a column for every visible column of the **data table** and a row for every selected row, in the order of the table (see [Copying Values](#copying-values)).
+The first row holds the column names.
+
+Columns of text, number, boolean, date and category values are exported, in the order they have in the **data table**.
+Other columns, like images, audio, video, arrays and embeddings, are left out.
+The file is encoded in UTF-8, without a byte order mark, and follows RFC 4180: a value with a comma, a quote or a line break is put in quotes, and a quote in it is doubled.
+Dates are written in ISO 8601 in the time zone of the browser, with the offset from UTC, categories by their name, missing values as empty fields, and long texts in full.
+Numbers have the precision they have in the **data table**, a float has 32 bits.
+
+Values are written as they are.
+A spreadsheet application may read a value that starts with `=`, `+`, `-` or `@` as a formula, and some need the file to be imported as UTF-8 (without it, letters outside ASCII are shown wrong).
+Exporting many rows with long texts can take a while, a message is shown meanwhile.
+
+The `Export` button is disabled while no row is selected.

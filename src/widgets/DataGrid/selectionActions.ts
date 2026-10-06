@@ -1,10 +1,19 @@
+import { saveAs } from 'file-saver';
 import { toast } from 'react-toastify';
 import api from '../../api';
 import { notify, notifyAPIError, notifyError } from '../../notify';
 import { useDataset } from '../../stores/dataset';
 import type { Sorting } from '../../stores/dataset';
 import type { DataColumn, TableView } from '../../types';
-import { FetchText, getColumnTexts, getRowsInTableOrder, toLines } from './rowTexts';
+import {
+    FetchText,
+    getColumnTexts,
+    getCsvFileName,
+    getRowsInTableOrder,
+    hasTextValues,
+    toCsv,
+    toLines,
+} from './rowTexts';
 import { whileRunning } from './whileRunning';
 
 const fetchText: FetchText = (columnKey, row) =>
@@ -59,5 +68,61 @@ export const copySelectedValues = async (
         );
     } catch (error) {
         notifyFailure(error, 'Failed to copy the values');
+    }
+};
+
+/**
+ * Save the selected rows as a CSV file (UTF-8): the text, number, boolean, date and
+ * category columns of `columns`, in their order, and the rows in the order the table
+ * lists them (see `copySelectedValues`).
+ */
+export const exportSelectedRows = async (
+    columns: DataColumn[],
+    sorting: [string, Sorting][],
+    tableView: TableView
+): Promise<void> => {
+    const { columnData, selectedIndices, filename } = useDataset.getState();
+    const rows = getRowsInTableOrder(columnData, selectedIndices, sorting, tableView);
+    if (rows.length === 0) return;
+
+    const exported = columns.filter(hasTextValues);
+    const skipped = columns.filter((column) => !hasTextValues(column));
+    if (exported.length === 0) {
+        notifyError('No visible column can be exported');
+        return;
+    }
+
+    try {
+        const getTexts = async () => {
+            const columnTexts: string[][] = [];
+            for (const column of exported) {
+                columnTexts.push(
+                    await getColumnTexts(column, columnData, rows, fetchText)
+                );
+            }
+            return columnTexts;
+        };
+        const columnTexts = await whileRunning(
+            getTexts(),
+            showProgress(`Exporting ${rows.length} Rows...`)
+        );
+        const csv = toCsv(
+            exported.map((column) => column.name),
+            Array.from(rows, (_, position) =>
+                columnTexts.map((texts) => texts[position])
+            )
+        );
+        saveAs(
+            new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+            getCsvFileName(filename)
+        );
+        const count = rows.length === 1 ? '1 Row' : `${rows.length} Rows`;
+        notify(
+            skipped.length > 0
+                ? `${count} Exported, not exported: ${skipped.map((c) => c.name).join(', ')}`
+                : `${count} Exported`
+        );
+    } catch (error) {
+        notifyFailure(error, 'Failed to export the rows');
     }
 };

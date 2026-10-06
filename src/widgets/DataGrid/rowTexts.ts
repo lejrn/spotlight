@@ -169,3 +169,24 @@ export const getColumnTexts = async (
  */
 export const toLines = (texts: string[]): string =>
     texts.map((text) => text.replace(/\r\n|\r|\n/g, ' ')).join('\n');
+
+const toCsvField = (text: string): string =>
+    /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+
+/**
+ * Comma separated values as in RFC 4180: a field with a comma, a quote or a line
+ * break is quoted, a quote in it is doubled, and every row ends with CRLF.
+ */
+export const toCsv = (header: string[], rows: string[][]): string =>
+    [header, ...rows].map((row) => row.map(toCsvField).join(',') + '\r\n').join('');
+
+/**
+ * The name of the file with the selected rows of a dataset: `table-selected-rows.csv`
+ * for the dataset file `data/table.csv`.
+ */
+export const getCsvFileName = (datasetFileName?: string): string => {
+    const name = (datasetFileName ?? '').split(/[\\/]/).pop() ?? '';
+    // a file extension is short (the name of a table in memory, "pd.DataFrame", has none)
+    const stem = name.replace(/\.[A-Za-z0-9]{1,8}$/, '').replace(/[:*?"<>|]/g, '_');
+    return `${stem || 'spotlight'}-selected-rows.csv`;
+};

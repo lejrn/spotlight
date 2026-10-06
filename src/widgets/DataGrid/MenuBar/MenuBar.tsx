@@ -10,6 +10,7 @@ import { ColumnContext } from '../context/columnContext';
 import Settings from './SettingsMenu';
 import TableViewSelection from './TableViewSelection';
 import AddColumnButton from './AddColumnButton';
+import ExportButton from './ExportButton';
 import { WidgetMenu } from '../../../lib';
 
 const Spacer = tw.div`flex-grow`;
@@ -71,6 +72,7 @@ const MenuBar: FunctionComponent = () => {
             <TableViewSelection />
             <Spacer />
             <AddColumnButton />
+            <ExportButton />
             <Dropdown tw="font-normal" content={menu} tooltip="Visible Columns">
                 <div tw="flex flex-row items-center text-xs">
                     <VisibleIcon />
