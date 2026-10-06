@@ -125,9 +125,12 @@ def record_downloads(driver: WebDriver) -> None:
         };
         const dispatchEvent = HTMLAnchorElement.prototype.dispatchEvent;
         HTMLAnchorElement.prototype.dispatchEvent = function (event) {
+            if (!this.download) return dispatchEvent.call(this, event);
             const download = window.__downloads[window.__downloads.length - 1];
-            if (download && this.download) download.name = this.download;
-            return dispatchEvent.call(this, event);
+            if (download) download.name = this.download;
+            // recorded, and not saved by the browser: it would leave a file in the
+            // download folder of whoever runs the tests
+            return true;
         };
         """
     )
