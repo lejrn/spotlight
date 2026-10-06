@@ -14,13 +14,19 @@ export const hasTextValues = (column: DataColumn): boolean =>
 
 // The backend cuts a string that is longer than 100 characters to its first 97
 // characters and "..." in the table, and sends the full string for a single cell.
+// It counts characters as Python does, by code point: an emoji is one character
+// there and two (a surrogate pair) in the length of a JavaScript string.
 const TRUNCATED_LENGTH = 100;
+const ELLIPSIS = '...';
 
 export const isTruncated = (column: DataColumn, value: unknown): boolean =>
     column.type.kind === 'str' &&
     typeof value === 'string' &&
-    value.length === TRUNCATED_LENGTH &&
-    value.endsWith('...');
+    // the 97 characters take one or two UTF-16 code units each, the ellipsis three
+    value.length >= TRUNCATED_LENGTH &&
+    value.length <= 2 * (TRUNCATED_LENGTH - ELLIPSIS.length) + ELLIPSIS.length &&
+    value.endsWith(ELLIPSIS) &&
+    Array.from(value).length === TRUNCATED_LENGTH;
 
 /**
  * Format a 32 bit float with the fewest digits that read back as the same float.

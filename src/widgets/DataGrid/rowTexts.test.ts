@@ -58,6 +58,21 @@ describe('isTruncated', () => {
     it('is false for columns that are not strings', () => {
         expect(isTruncated(makeColumn('Video'), long(100, '...'))).toBe(false);
     });
+    it('counts characters like the backend, an emoji is one', () => {
+        // 97 characters, 7 of them emoji of two UTF-16 code units each: 107 in length
+        const cut = long(90) + '\u{1F600}'.repeat(7) + '...';
+        expect(cut.length).toBe(107);
+        expect(isTruncated(str, cut)).toBe(true);
+        // all 97 characters are emoji, the longest a cut text can be
+        expect(isTruncated(str, '\u{1F680}'.repeat(97) + '...')).toBe(true);
+    });
+    it('is false for a text of 100 UTF-16 code units with fewer characters', () => {
+        const text = '\u{1F600}'.repeat(48) + 'x...';
+        expect(text.length).toBe(100);
+        expect(isTruncated(str, text)).toBe(false);
+        // more characters than the backend keeps, with a different end
+        expect(isTruncated(str, '\u{1F600}'.repeat(60) + '...')).toBe(false);
+    });
 });
 
 describe('formatFloat32', () => {
