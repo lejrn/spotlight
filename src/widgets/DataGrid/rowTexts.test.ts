@@ -153,6 +153,33 @@ describe('getRowsInTableOrder', () => {
             Array.from(getRowsInTableOrder(equal, [3, 2, 1, 0], [['group', 'ASC']]))
         ).toEqual([1, 3, 0, 2]);
     });
+    it('orders like the all and the filtered views, which list rows by their index', () => {
+        for (const view of ['full', 'filtered'] as const) {
+            expect(Array.from(getRowsInTableOrder(data, [4, 1, 3], [], view))).toEqual([
+                1, 3, 4,
+            ]);
+        }
+    });
+    it('keeps the order of the selection in the selected view if the table is not sorted', () => {
+        expect(
+            Array.from(getRowsInTableOrder(data, [4, 1, 3], [], 'selected'))
+        ).toEqual([4, 1, 3]);
+    });
+    it('orders rows that are equal by the order of the selection in the selected view', () => {
+        const equal: TableData = { group: ['b', 'a', 'b', 'a'] };
+        expect(
+            Array.from(
+                getRowsInTableOrder(equal, [3, 2, 1, 0], [['group', 'ASC']], 'selected')
+            )
+        ).toEqual([3, 1, 2, 0]);
+    });
+    it('orders by the sorted columns in the selected view', () => {
+        expect(
+            Array.from(
+                getRowsInTableOrder(data, [4, 1, 3], [['number', 'ASC']], 'selected')
+            )
+        ).toEqual([4, 3, 1]);
+    });
 });
 
 describe('mapWithConcurrency', () => {

@@ -106,6 +106,7 @@ The context menu of a cell has the entry `Copy Cell Value`, the context menu of 
 
 In order to copy the values of a column for all selected rows, right click on a cell of the column or on its header and select `Copy Values of Selected Rows`.
 The values are copied as text, one value per line, in the order of the **data table**: the rows are ordered by the sorting that is applied in the table, and by their position in the dataset if the table is not sorted.
+In the `Selected` tab the rows that the sorting does not tell apart (all of them if the table is not sorted) stay in the order in which they were selected, as the tab lists them.
 Missing values are copied as empty lines, categories by their name, and a line break inside of a text is replaced by a space, so that every row stays in a line of its own.
 Long texts are copied in full.
 

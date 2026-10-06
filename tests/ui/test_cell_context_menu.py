@@ -82,6 +82,60 @@ def test_copy_values_of_selected_rows_in_table_order(
         assert get_copied_texts(webdriver)[-1] == "\n".join([ids[12], ids[7], ids[3]])
 
 
+def test_copy_values_of_selected_rows_in_the_order_of_the_selected_view(
+    webdriver: WebDriver,
+    frontend_base_url: str,
+    loaded_selection_example_dataset: Any,
+    skip_tour: None,
+) -> None:
+    """
+    test the values are copied in the order the Selected tab lists the rows (the order
+    the rows were selected in, or the sorting), while the other tabs list them by their
+    place in the dataset
+    """
+    ids = selection_example_ids(40)
+    with screenshot_exception(webdriver):
+        open_app(webdriver, frontend_base_url)
+
+        for row in (7, 3, 12):
+            ctrl_click(webdriver, get_table_cell(webdriver, row))
+        get_tab(webdriver, "Selected").click()
+        id_column = get_column_index(webdriver, "id")
+        assert [get_table_cell(webdriver, row, id_column).text for row in range(3)] == [
+            ids[7],
+            ids[3],
+            ids[12],
+        ]
+
+        record_clipboard(webdriver)
+        ActionChains(webdriver).context_click(
+            get_table_header(webdriver, "id")
+        ).perform()
+        wait_for_text_element(webdriver, "Copy Values of Selected Rows (3)").click()
+        time.sleep(0.5)
+        assert get_copied_texts(webdriver) == ["\n".join([ids[7], ids[3], ids[12]])]
+
+        # a sorting decides, as it does for the rows of the tab
+        get_table_header(webdriver, "number").click()
+        ActionChains(webdriver).context_click(
+            get_table_header(webdriver, "id")
+        ).perform()
+        wait_for_text_element(webdriver, "Copy Values of Selected Rows (3)").click()
+        time.sleep(0.5)
+        assert get_copied_texts(webdriver)[-1] == "\n".join([ids[12], ids[7], ids[3]])
+
+        # the All tab lists the rows by their place in the dataset
+        get_table_header(webdriver, "number").click()  # descending
+        get_table_header(webdriver, "number").click()  # no sorting
+        get_tab(webdriver, "All").click()
+        ActionChains(webdriver).context_click(
+            get_table_header(webdriver, "id")
+        ).perform()
+        wait_for_text_element(webdriver, "Copy Values of Selected Rows (3)").click()
+        time.sleep(0.5)
+        assert get_copied_texts(webdriver)[-1] == "\n".join([ids[3], ids[7], ids[12]])
+
+
 def test_copy_values_of_selected_rows_copies_the_full_texts(
     webdriver: WebDriver,
     frontend_base_url: str,

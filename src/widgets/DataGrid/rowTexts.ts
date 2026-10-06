@@ -1,6 +1,6 @@
 import { isCategorical } from '../../datatypes';
 import type { Sorting } from '../../stores/dataset';
-import type { DataColumn, TableData } from '../../types';
+import type { DataColumn, TableData, TableView } from '../../types';
 import { sortIndices } from './sortIndices';
 
 /**
@@ -72,14 +72,22 @@ export const formatValue = (column: DataColumn, value: unknown): string => {
 };
 
 /**
- * The rows in the order of the table: ordered by the sorted columns, rows that are equal
- * in all of them (or all rows, if the table is not sorted) by their index in the dataset.
+ * The rows in the order the table lists them: ordered by the sorted columns, rows that
+ * are equal in all of them (or all rows, if the table is not sorted) by their index in
+ * the dataset. The Selected view is the exception: it lists the rows that are equal in
+ * all sorted columns in the order they were selected, and so does this function for it.
  */
 export const getRowsInTableOrder = (
     data: TableData,
     rows: ArrayLike<number>,
-    sorting: [string, Sorting][]
-): Int32Array => sortIndices(data, Int32Array.from(rows).sort(), sorting);
+    sorting: [string, Sorting][],
+    tableView: TableView = 'full'
+): Int32Array =>
+    sortIndices(
+        data,
+        tableView === 'selected' ? rows : Int32Array.from(rows).sort(),
+        sorting
+    );
 
 /**
  * Run the function for every item, but not more than `limit` at a time.

@@ -6,6 +6,7 @@ import { ComponentProps, FunctionComponent, useCallback } from 'react';
 import 'twin.macro';
 import { useColumn } from '../context/columnContext';
 import { useSortings } from '../context/sortingContext';
+import { useTableView } from '../context/tableViewContext';
 import { useDataset } from '../../../stores/dataset';
 import { notify } from '../../../notify';
 import { hasTextValues } from '../rowTexts';
@@ -37,6 +38,7 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex }) => {
 
     const { hide: hideContextMenu } = useContextMenu();
     const sorting = useSortings();
+    const { tableView } = useTableView();
     const selectedCount = useDataset((d) => d.selectedIndices.length);
 
     const onClickCopyColumnName = useCallback(() => {
@@ -49,8 +51,8 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex }) => {
 
     const onClickCopySelectedValues = useCallback(() => {
         hideContextMenu();
-        copySelectedValues(column, sorting);
-    }, [column, sorting, hideContextMenu]);
+        copySelectedValues(column, sorting, tableView);
+    }, [column, sorting, tableView, hideContextMenu]);
 
     if (!column) return <></>;
 

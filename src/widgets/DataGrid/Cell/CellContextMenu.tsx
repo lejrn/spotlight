@@ -19,6 +19,7 @@ import { DataColumn, IndexArray, PredicateFilter } from '../../../types';
 import { useColumn, useVisibleColumns } from '../context/columnContext';
 import useCellValue from '../hooks/useCellValue';
 import { useSortings } from '../context/sortingContext';
+import { useTableView } from '../context/tableViewContext';
 import useSort from '../hooks/useSort';
 import { hasTextValues } from '../rowTexts';
 import { copySelectedValues } from '../selectionActions';
@@ -61,6 +62,7 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex, rowIndex }) =>
     const value = useCellValue(column.key, rowIndex);
     const { getOriginalIndex } = useSort();
     const sorting = useSortings();
+    const { tableView } = useTableView();
     const selectedCount = useDataset((d) => d.selectedIndices.length);
 
     const addFilter = useDataset((d) => d.addFilter);
@@ -121,8 +123,8 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex, rowIndex }) =>
 
     const onClickCopySelectedValues = useCallback(() => {
         hideContextMenu();
-        copySelectedValues(column, sorting);
-    }, [column, sorting, hideContextMenu]);
+        copySelectedValues(column, sorting, tableView);
+    }, [column, sorting, tableView, hideContextMenu]);
 
     if (!column) return <></>;
 
