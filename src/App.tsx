@@ -14,6 +14,7 @@ import 'styled-components';
 import usePluginStore from './stores/pluginStore';
 import DragContext from './systems/dnd/DragContext';
 import LoadingError from './components/LoadingError';
+import { useColorScheme } from './systems/theme';
 
 const Wrapper = tw.main`bg-gray-200 text-midnight-600 w-screen h-screen relative overflow-hidden`;
 
@@ -27,6 +28,7 @@ const App = (): JSX.Element => {
     const plugins = usePluginStore((state) => state.plugins);
     const loading = useDataset(loadingSelector) || plugins === undefined;
     const loadingError = useDataset(loadingErrorSelector);
+    const colorScheme = useColorScheme();
 
     const workspace = useRef<WorkspaceHandle>(null);
     const resetWorkspace = () => workspace.current?.reset();
@@ -75,7 +77,7 @@ const App = (): JSX.Element => {
                     </div>
                 )}
                 {loadingError && <LoadingError problem={loadingError} />}
-                <ToastContainer position="bottom-right" />
+                <ToastContainer position="bottom-right" theme={colorScheme} />
             </Wrapper>
         </DragContext>
     );

@@ -18,7 +18,10 @@ const Tour: FunctionComponent<JoyrideProps> = (props) => {
                 options: {
                     primaryColor: cssColor('green.600'),
                     textColor: cssColor('midnight.600'),
-                    overlayColor: cssColor('gray.900'),
+                    backgroundColor: cssColor('gray.100'),
+                    arrowColor: cssColor('gray.100'),
+                    // the page is darkened with a blend mode, which needs a dark color
+                    overlayColor: cssColor('ink', 0.5),
                     beaconSize: 30,
                 },
                 tooltip: {
@@ -41,6 +44,9 @@ const Tour: FunctionComponent<JoyrideProps> = (props) => {
                     strokeWidth: 1,
                     stroke: cssColor('midnight.600'),
                     fill: cssColor('midnight.600'),
+                },
+                buttonNext: {
+                    color: cssColor('white'),
                 },
                 buttonSkip: {
                     color: cssColor('gray.700'),

@@ -3,6 +3,7 @@ import ReactSelect, { components as reactSelectComponents } from 'react-select';
 import type { SingleValue, SingleValueProps } from 'react-select';
 import Creatable from 'react-select/creatable';
 import { makeStyles } from './styles';
+import { selectTheme } from './theme';
 import { OptionType, SelectVariant, Value } from './types';
 
 interface SelectProps<T extends Value> {
@@ -110,6 +111,7 @@ function Select<T extends Value>({
             placeholder={placeholder}
             onChange={handleChange}
             styles={styles}
+            theme={selectTheme}
             // eslint-disable-next-line jsx-a11y/no-autofocus
             autoFocus={autoFocus}
             isDisabled={isDisabled}

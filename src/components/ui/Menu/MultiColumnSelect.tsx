@@ -7,6 +7,7 @@ import tw from 'twin.macro';
 import { shallow } from 'zustand/shallow';
 import Menu from '.';
 import Tooltip from '../Tooltip';
+import { selectTheme } from '../Select/theme';
 
 export interface Hint {
     type: 'warning';
@@ -90,6 +91,7 @@ const MultiColumnSelect: FunctionComponent<Props> = (props) => {
                     options={selectOptions}
                     isMulti={true}
                     menuPortalTarget={menuPortalTarget}
+                    theme={selectTheme}
                     styles={{
                         option: (provided) => ({
                             ...provided,

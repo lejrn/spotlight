@@ -13,6 +13,7 @@ import {
     YAxis,
 } from 'recharts';
 import tw, { styled } from 'twin.macro';
+import { cssColor } from '../../styles/colors';
 import { Vec2 } from '../../types';
 import { largestTriangleThreeBuckets } from '../../math/downsampling';
 
@@ -121,7 +122,11 @@ const CustomTooltip: React.FunctionComponent<{
     return <TooltipContent {...contentProps} />;
 };
 
-const DEFAULT_CHART_COLORS = ['black'];
+const DEFAULT_CHART_COLORS = [cssColor('black')];
+
+// the colors of the axes of recharts are made for a light background
+const AXIS_COLOR = cssColor('gray.800');
+const AXIS_TICK = { fill: AXIS_COLOR };
 const DEFAULT_X_EXTENTS = [-Infinity, Infinity];
 const DEFAULT_Y_DOMAINS = [] as Domain[];
 
@@ -310,6 +315,8 @@ const LineChart: React.ForwardRefRenderFunction<Handle, LineChartProps> = (
                         dataKey="name"
                         height={12}
                         type="number"
+                        stroke={AXIS_COLOR}
+                        tick={AXIS_TICK}
                         tickFormatter={formatter}
                         domain={xDomain}
                         allowDataOverflow={true}
@@ -328,6 +335,7 @@ const LineChart: React.ForwardRefRenderFunction<Handle, LineChartProps> = (
                                 tickFormatter={formatter}
                                 allowDataOverflow={true}
                                 stroke={chartColors[index] || chartColors[0]}
+                                tick={AXIS_TICK}
                             />
                         ))
                     ) : (
@@ -339,6 +347,8 @@ const LineChart: React.ForwardRefRenderFunction<Handle, LineChartProps> = (
                             domain={combinedYDomain}
                             tickFormatter={formatter}
                             allowDataOverflow={true}
+                            stroke={AXIS_COLOR}
+                            tick={AXIS_TICK}
                         />
                     )}
                     {data.map(({ name, values }, index) => (

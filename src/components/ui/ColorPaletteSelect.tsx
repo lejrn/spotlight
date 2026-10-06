@@ -1,5 +1,6 @@
 import ColorPalette from './ColorPalette';
 import { makeStyles } from './Select/styles';
+import { selectTheme } from './Select/theme';
 import { OptionType } from './Select/types';
 import { useMemo } from 'react';
 import Select, { components } from 'react-select';
@@ -81,6 +82,7 @@ const ColorPaletteSelect = <T extends Palette>({
             value={labeledValue}
             isSearchable={false}
             styles={styles}
+            theme={selectTheme}
             isDisabled={applicableColorPalettes.length === 0}
             menuPortalTarget={menuPortalTarget}
         />

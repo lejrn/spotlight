@@ -101,6 +101,7 @@ const Matrix = ({ data, onHoverCell, onClickCell }: Props): JSX.Element => {
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize={10}
+            fill={cssColor('midnight.600')}
         >
             {name}
         </text>
@@ -112,6 +113,7 @@ const Matrix = ({ data, onHoverCell, onClickCell }: Props): JSX.Element => {
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize={10}
+            fill={cssColor('midnight.600')}
             transform={`translate(${-4}, ${
                 (yScale(name) ?? 0) + yScale.bandwidth() / 2
             }) rotate(-90)`}

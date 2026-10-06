@@ -39,7 +39,7 @@ const StatusBar = (): JSX.Element => {
 
     if (messages.persistentWarnings.length) {
         return (
-            <div tw="flex flex-row h-4 border-t border-orange-600 bg-orange-500 text-midnight-600 text-xs items-center">
+            <div tw="flex flex-row h-4 border-t border-orange-600 bg-orange-500 text-ink text-xs items-center">
                 <div tw="font-bold pl-1 pr-2">WARNING</div>
                 <div tw="flex-grow">{messages.persistentWarnings[0]}</div>
                 <Button onClick={closeWarning}>

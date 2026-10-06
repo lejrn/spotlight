@@ -68,7 +68,7 @@ const XAxis: FunctionComponent<Props> = ({ caption }) => {
             .attr('transform', `translate(${width - 3}, -3)`)
             .attr('font-size', '0.75rem')
             .attr('font-weight', 'bold')
-            .attr('color', cssColor('midnight.600'))
+            .attr('fill', cssColor('midnight.600'))
             .attr('text-anchor', 'end')
             .text(caption ?? '');
     }, [transform, svgRef, width, height, xScale, caption, formatter]);

@@ -78,7 +78,7 @@ export function makeStyles<T extends Value, M extends boolean = false>(
             }),
             placeholder: (provided) => ({
                 ...provided,
-                ...tw`m-0 p-0 text-gray-400`,
+                ...tw`m-0 p-0 text-gray-700`,
             }),
             indicatorsContainer: (provided) => ({
                 ...provided,
@@ -138,7 +138,7 @@ export function makeStyles<T extends Value, M extends boolean = false>(
             }),
             placeholder: (provided) => ({
                 ...provided,
-                ...tw`m-0 p-0 top-auto left-auto transform-none text-gray-400`,
+                ...tw`m-0 p-0 top-auto left-auto transform-none text-gray-700`,
             }),
             input: (provided) => ({
                 ...provided,
@@ -206,7 +206,7 @@ export function makeStyles<T extends Value, M extends boolean = false>(
         }),
         placeholder: (provided) => ({
             ...provided,
-            ...tw`m-0 p-0 top-auto left-auto transform-none text-gray-400`,
+            ...tw`m-0 p-0 top-auto left-auto transform-none text-gray-700`,
         }),
 
         input: (provided) => ({

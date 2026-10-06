@@ -474,8 +474,8 @@ const SimilarityMap: Widget = () => {
     if (problem) {
         content = (
             <div tw="w-full h-full flex flex-col items-stretch justify-end">
-                <div tw="flex flex-col items-stretch justify-end bg-red-500 text-black/80 pb-0.5">
-                    <div tw="h-px bg-black/30" />
+                <div tw="flex flex-col items-stretch justify-end bg-red-500 text-ink/80 pb-0.5">
+                    <div tw="h-px bg-ink/30" />
                     <div tw="text-sm font-bold px-0.5">{problem.title}</div>
                     <div tw="text-xs px-0.5">{problem.detail}</div>
                 </div>

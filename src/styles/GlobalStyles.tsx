@@ -31,6 +31,11 @@ const CustomStyles = createGlobalStyle`
     color: ${cssColor('gray.400')};
   }
 
+  :root[data-theme='dark'] {
+    --toastify-color-dark: ${cssColor('gray.100')};
+    --toastify-text-color-dark: ${cssColor('midnight.600')};
+  }
+
   .Toastify__toast-container {
       width: auto !important;
       max-width: 500px;

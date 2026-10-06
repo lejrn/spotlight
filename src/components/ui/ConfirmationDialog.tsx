@@ -14,7 +14,7 @@ type Props = {
     children?: ReactNode;
 };
 
-const DialogBackground = tw.div`w-screen h-screen bg-gray-900 bg-opacity-50 flex place-content-around items-center`;
+const DialogBackground = tw.div`w-screen h-screen bg-ink/50 flex place-content-around items-center`;
 const DialogWrapper = styled.div`
     ${tw`bg-gray-100 rounded shadow-md`}
     max-width: 400px;

@@ -13,7 +13,7 @@ const DialogWrapper = styled.div`
     ${tw`bg-gray-100 rounded shadow-md`};
     max-width: 75vw;
 `;
-const DialogBackground = tw.div`w-screen h-screen bg-midnight-600/50 flex place-content-around items-center`;
+const DialogBackground = tw.div`w-screen h-screen bg-ink/50 flex place-content-around items-center`;
 
 const Dialog = ({
     isVisible,
