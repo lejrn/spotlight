@@ -18,7 +18,10 @@ import 'twin.macro';
 import { DataColumn, IndexArray, PredicateFilter } from '../../../types';
 import { useColumn, useVisibleColumns } from '../context/columnContext';
 import useCellValue from '../hooks/useCellValue';
+import { useSortings } from '../context/sortingContext';
 import useSort from '../hooks/useSort';
+import { hasTextValues } from '../rowTexts';
+import { copySelectedValues } from '../selectionActions';
 import NeedsUpgradeButton from '../../../components/ui/NeedsUpgradeButton';
 import { notify } from '../../../notify';
 import api from '../../../api';
@@ -57,6 +60,8 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex, rowIndex }) =>
     const [, , hideColumn] = useVisibleColumns();
     const value = useCellValue(column.key, rowIndex);
     const { getOriginalIndex } = useSort();
+    const sorting = useSortings();
+    const selectedCount = useDataset((d) => d.selectedIndices.length);
 
     const addFilter = useDataset((d) => d.addFilter);
     const { hide: hideContextMenu } = useContextMenu();
@@ -113,6 +118,11 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex, rowIndex }) =>
             .catch((error) => console.error(error));
         hideContextMenu();
     }, [column?.key, column?.type, rowIndex, getOriginalIndex, value, hideContextMenu]);
+
+    const onClickCopySelectedValues = useCallback(() => {
+        hideContextMenu();
+        copySelectedValues(column, sorting);
+    }, [column, sorting, hideContextMenu]);
 
     if (!column) return <></>;
 
@@ -192,6 +202,16 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex, rowIndex }) =>
                     caption="Copy Cell Value"
                     icon={<CopyIcon />}
                     onClick={onClickCopyCellValue}
+                />
+                <Action
+                    caption={
+                        selectedCount > 0
+                            ? `Copy Values of Selected Rows (${selectedCount})`
+                            : 'Copy Values of Selected Rows'
+                    }
+                    icon={<CopyIcon />}
+                    disabled={selectedCount === 0 || !hasTextValues(column)}
+                    onClick={onClickCopySelectedValues}
                 />
             </Menu>
         </>

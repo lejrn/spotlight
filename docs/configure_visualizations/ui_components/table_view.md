@@ -99,3 +99,15 @@ By using the context menu you can directly filter the data table by the selected
 </video>
 
 _fsd50k_ - edit cells in the **data table`s**
+
+## Copying Values
+
+The context menu of a cell has the entry `Copy Cell Value`, the context menu of a column header the entry `Copy Column Name`.
+
+In order to copy the values of a column for all selected rows, right click on a cell of the column or on its header and select `Copy Values of Selected Rows`.
+The values are copied as text, one value per line, in the order of the **data table**: the rows are ordered by the sorting that is applied in the table, and by their position in the dataset if the table is not sorted.
+Missing values are copied as empty lines, categories by their name, and a line break inside of a text is replaced by a space, so that every row stays in a line of its own.
+Long texts are copied in full.
+
+The values of text, number, boolean, date and category columns can be copied.
+Rows can be selected in the table and in the plots, for example with `ctrl` and `shift` click, a rectangle or a lasso.

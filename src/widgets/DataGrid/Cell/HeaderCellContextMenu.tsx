@@ -5,7 +5,11 @@ import Menu from '../../../components/ui/Menu';
 import { ComponentProps, FunctionComponent, useCallback } from 'react';
 import 'twin.macro';
 import { useColumn } from '../context/columnContext';
+import { useSortings } from '../context/sortingContext';
+import { useDataset } from '../../../stores/dataset';
 import { notify } from '../../../notify';
+import { hasTextValues } from '../rowTexts';
+import { copySelectedValues } from '../selectionActions';
 
 export interface Props {
     columnIndex: number;
@@ -14,12 +18,13 @@ export interface Props {
 interface ActionProps {
     caption: string;
     icon: JSX.Element;
+    disabled?: ComponentProps<typeof Button>['disabled'];
     onClick?: ComponentProps<typeof Button>['onClick'];
 }
-const Action = ({ caption, icon, onClick }: ActionProps) => {
+const Action = ({ caption, icon, disabled, onClick }: ActionProps) => {
     return (
         <Menu.Item>
-            <Button onClick={onClick}>
+            <Button onClick={onClick} disabled={disabled}>
                 {icon}
                 <span tw="ml-1 font-normal">{caption}</span>
             </Button>
@@ -31,6 +36,8 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex }) => {
     const column = useColumn(columnIndex);
 
     const { hide: hideContextMenu } = useContextMenu();
+    const sorting = useSortings();
+    const selectedCount = useDataset((d) => d.selectedIndices.length);
 
     const onClickCopyColumnName = useCallback(() => {
         navigator.clipboard
@@ -39,6 +46,11 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex }) => {
             .catch((error) => console.error(error));
         hideContextMenu();
     }, [column.name, hideContextMenu]);
+
+    const onClickCopySelectedValues = useCallback(() => {
+        hideContextMenu();
+        copySelectedValues(column, sorting);
+    }, [column, sorting, hideContextMenu]);
 
     if (!column) return <></>;
 
@@ -49,6 +61,16 @@ const CellContextMenu: FunctionComponent<Props> = ({ columnIndex }) => {
                     caption="Copy Column Name"
                     icon={<CopyIcon />}
                     onClick={onClickCopyColumnName}
+                />
+                <Action
+                    caption={
+                        selectedCount > 0
+                            ? `Copy Values of Selected Rows (${selectedCount})`
+                            : 'Copy Values of Selected Rows'
+                    }
+                    icon={<CopyIcon />}
+                    disabled={selectedCount === 0 || !hasTextValues(column)}
+                    onClick={onClickCopySelectedValues}
                 />
             </Menu>
         </>
