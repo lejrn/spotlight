@@ -1,18 +1,30 @@
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useAppSettings } from '../../stores/appSettings';
 import {
     colorSchemeOfTheme,
     getSystemColorScheme,
+    readStoredTheme,
     setColorScheme,
+    storeTheme,
     subscribeSystemColorScheme,
 } from './colorScheme';
+
+const subscribeHydration = (listener: () => void) =>
+    useAppSettings.persist.onFinishHydration(listener);
+const hasHydrated = () => useAppSettings.persist.hasHydrated();
 
 /**
  * Display the page in the color scheme of the theme setting.
  * Use it once, in the root of the app.
+ *
+ * The settings are loaded from the server after the app has started. Until then the
+ * theme the browser used last is displayed (it is remembered in the browser as well),
+ * so that the app neither waits for the settings nor flashes in the wrong color scheme.
  */
 export function useApplyTheme(): void {
-    const theme = useAppSettings((s) => s.theme);
+    const setting = useAppSettings((s) => s.theme);
+    const hydrated = useSyncExternalStore(subscribeHydration, hasHydrated);
+    const theme = hydrated ? setting : (readStoredTheme() ?? 'system');
     const system = useSyncExternalStore(
         subscribeSystemColorScheme,
         getSystemColorScheme
@@ -20,29 +32,7 @@ export function useApplyTheme(): void {
     const scheme = colorSchemeOfTheme(theme, system);
 
     useLayoutEffect(() => setColorScheme(scheme), [scheme]);
-}
-
-/** How long the app waits for the stored settings, before it starts with the defaults */
-const SETTINGS_TIMEOUT = 2000;
-
-/**
- * Whether the stored settings are loaded. The app waits for them, otherwise it
- * would flash in the wrong color scheme when the stored theme is not the system's.
- */
-export function useSettingsLoaded(): boolean {
-    const [loaded, setLoaded] = useState(useAppSettings.persist.hasHydrated());
-
     useEffect(() => {
-        const finish = () => setLoaded(true);
-        const unsubscribe = useAppSettings.persist.onFinishHydration(finish);
-        // do not wait forever, if the settings cannot be loaded
-        const timeout = setTimeout(finish, SETTINGS_TIMEOUT);
-        if (useAppSettings.persist.hasHydrated()) finish();
-        return () => {
-            unsubscribe();
-            clearTimeout(timeout);
-        };
-    }, []);
-
-    return loaded;
+        if (hydrated) storeTheme(theme);
+    }, [hydrated, theme]);
 }

@@ -44,6 +44,13 @@ def get_background_brightness(driver: WebDriver) -> float:
     return (red + green + blue) / 3  # type: ignore[no-any-return]
 
 
+def get_stored_theme(driver: WebDriver) -> str:
+    """get the theme the browser keeps for the next start of the page"""
+    return driver.execute_script(  # type: ignore[no-any-return]
+        "return localStorage.getItem('spotlight.theme')"
+    )
+
+
 def emulate_system_color_scheme(driver: WebDriver, scheme: str) -> None:
     """let the browser ask for a color scheme, like the operating system does"""
     if pytest.browser_name != "chrome":  # type: ignore[attr-defined]
@@ -99,6 +106,9 @@ def test_chosen_theme_is_remembered(
         choose_theme(webdriver, "dark")
         wait_for_color_scheme(webdriver, "dark")
         assert get_background_brightness(webdriver) < 64
+        # the browser keeps the theme too, so that the page starts in it
+        time.sleep(0.5)
+        assert get_stored_theme(webdriver) == "dark"
         # the system changes, but the choice stays
         emulate_system_color_scheme(webdriver, "dark")
         emulate_system_color_scheme(webdriver, "light")

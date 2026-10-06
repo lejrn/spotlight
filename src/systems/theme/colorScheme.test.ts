@@ -1,8 +1,10 @@
 import {
     colorSchemeOfTheme,
     getColorScheme,
+    readStoredTheme,
     resolveColor,
     setColorScheme,
+    storeTheme,
     subscribeColorScheme,
 } from './colorScheme';
 
@@ -52,5 +54,68 @@ describe('resolveColor', () => {
         setColorScheme('dark');
         expect(resolveColor('white')).not.toBe('#fafcfe');
         expect(resolveColor('ink')).toBe('#071317');
+    });
+});
+
+describe('the stored theme', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+
+    const useStorage = (storage: Partial<Storage> | undefined) =>
+        Object.defineProperty(globalThis, 'localStorage', {
+            value: storage,
+            configurable: true,
+        });
+
+    const fakeStorage = () => {
+        const items = new Map<string, string>();
+        return {
+            items,
+            storage: {
+                getItem: (key: string) => items.get(key) ?? null,
+                setItem: (key: string, value: string) => void items.set(key, value),
+            },
+        };
+    };
+
+    afterEach(() => {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete (globalThis as { localStorage?: unknown }).localStorage;
+    });
+
+    it('is read as it was stored', () => {
+        const { storage } = fakeStorage();
+        useStorage(storage);
+        expect(readStoredTheme()).toBeUndefined();
+        for (const theme of ['system', 'light', 'dark'] as const) {
+            storeTheme(theme);
+            expect(readStoredTheme()).toBe(theme);
+        }
+    });
+
+    it('is nothing for a value that is not a theme', () => {
+        const { storage, items } = fakeStorage();
+        useStorage(storage);
+        items.set('spotlight.theme', 'solarized');
+        expect(readStoredTheme()).toBeUndefined();
+    });
+
+    it('is nothing where the browser does not let the page store anything', () => {
+        const failing = {
+            getItem: () => {
+                throw new Error('blocked');
+            },
+            setItem: () => {
+                throw new Error('blocked');
+            },
+        };
+        useStorage(failing);
+        expect(readStoredTheme()).toBeUndefined();
+        expect(() => storeTheme('dark')).not.toThrow();
+    });
+
+    it('is nothing without a storage', () => {
+        useStorage(undefined);
+        expect(readStoredTheme()).toBeUndefined();
+        expect(() => storeTheme('dark')).not.toThrow();
     });
 });

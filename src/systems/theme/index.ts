@@ -6,4 +6,4 @@ export {
     subscribeColorScheme,
     useColorScheme,
 } from './colorScheme';
-export { useApplyTheme, useSettingsLoaded } from './useTheme';
+export { useApplyTheme } from './useTheme';

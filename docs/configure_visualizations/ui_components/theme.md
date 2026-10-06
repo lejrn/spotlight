@@ -16,6 +16,7 @@ Open the theme menu in the app bar, next to the menus for the colors and the num
 
 The theme is a setting of the app, like the selection tool.
 It is remembered when you reload Spotlight and applies to all datasets.
+The browser also keeps the theme itself, so that Spotlight starts in it at once, without waiting for the settings to be loaded.
 
 ## Colors of the Data
 

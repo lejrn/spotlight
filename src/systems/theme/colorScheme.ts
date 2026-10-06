@@ -23,7 +23,39 @@ export function colorSchemeOfTheme(theme: Theme, system: ColorScheme): ColorSche
     return theme === 'light' || theme === 'dark' ? theme : system;
 }
 
-let colorScheme: ColorScheme = getSystemColorScheme();
+const STORED_THEME_KEY = 'spotlight.theme';
+
+const isTheme = (value: unknown): value is Theme =>
+    value === 'system' || value === 'light' || value === 'dark';
+
+/**
+ * The theme this browser used last. The settings of the app are loaded from the server,
+ * which takes a moment, and the page is displayed in the right color scheme from the
+ * start by remembering the theme here too. Nothing if there is none, or the browser
+ * does not let the page store anything.
+ */
+export function readStoredTheme(): Theme | undefined {
+    try {
+        const theme = globalThis.localStorage.getItem(STORED_THEME_KEY);
+        return isTheme(theme) ? theme : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** Remember the theme for the next start of the page, see `readStoredTheme` */
+export function storeTheme(theme: Theme): void {
+    try {
+        globalThis.localStorage.setItem(STORED_THEME_KEY, theme);
+    } catch {
+        // the theme is remembered in the settings, too
+    }
+}
+
+let colorScheme: ColorScheme = colorSchemeOfTheme(
+    readStoredTheme() ?? 'system',
+    getSystemColorScheme()
+);
 const listeners = new Set<() => void>();
 
 /** The color scheme the page is displayed in */
