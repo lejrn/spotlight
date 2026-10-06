@@ -54,3 +54,7 @@ Several aspects of the view can be customized dot size and color.
 ### Histogram
 
 The [histogram view](./histogram.md) can be stacked to provide inside into data segments over two different dimensions.
+
+### Theme
+
+Spotlight has a light and a dark [theme](./theme.md). It follows your system by default.

@@ -86,6 +86,7 @@ nav:
           - Data Table: configure_visualizations/ui_components/table_view.md
           - Histogram: configure_visualizations/ui_components/histogram.md
           - Filter Bar: configure_visualizations/ui_components/filter_bar.md
+          - Theme: configure_visualizations/ui_components/theme.md
       - Layout API: configure_visualizations/layout_api/index.md
       - Data Issues: configure_visualizations/issue_widget/index.md
   - Use Cases:
