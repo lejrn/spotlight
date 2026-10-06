@@ -111,4 +111,5 @@ Missing values are copied as empty lines, categories by their name, and a line b
 Long texts are copied in full.
 
 The values of text, number, boolean, date and category columns can be copied.
+A date is copied in ISO 8601 format in the time zone of the browser, with its offset from UTC (for example `2026-03-01T00:01:00+01:00`), so it shows the day and the time the table shows.
 Rows can be selected in the table and in the plots, for example with `ctrl` and `shift` click, a rectangle or a lasso.

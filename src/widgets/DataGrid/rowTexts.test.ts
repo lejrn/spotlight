@@ -2,6 +2,7 @@ import type { DataType } from '../../datatypes';
 import type { DataColumn, TableData } from '../../types';
 import {
     formatFloat32,
+    formatLocalDateTime,
     formatValue,
     getColumnTexts,
     getRowsInTableOrder,
@@ -97,6 +98,50 @@ describe('formatFloat32', () => {
     });
 });
 
+describe('formatLocalDateTime', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('has the day and the time the table shows', () => {
+        expect(formatLocalDateTime(new Date(2026, 2, 1, 0, 1, 7))).toMatch(
+            /^2026-03-01T00:01:07[+-]\d\d:\d\d$/
+        );
+        expect(formatLocalDateTime(new Date(2026, 11, 31, 23, 59, 59))).toMatch(
+            /^2026-12-31T23:59:59[+-]\d\d:\d\d$/
+        );
+    });
+    it('names the same instant', () => {
+        const dates = [
+            new Date(2026, 2, 1, 0, 1, 7),
+            new Date(Date.UTC(2026, 9, 5, 12, 30, 15, 250)),
+            new Date(Date.UTC(2026, 6, 1, 0, 0, 0)),
+            new Date(0),
+        ];
+        for (const date of dates) {
+            expect(new Date(formatLocalDateTime(date)).getTime()).toBe(date.getTime());
+        }
+    });
+    it('writes the milliseconds only if there are any', () => {
+        expect(formatLocalDateTime(new Date(2026, 2, 1, 0, 1, 7, 5))).toMatch(
+            /^2026-03-01T00:01:07\.005[+-]/
+        );
+        expect(formatLocalDateTime(new Date(2026, 2, 1, 0, 1, 7, 0))).toMatch(
+            /^2026-03-01T00:01:07[+-]\d\d:\d\d$/
+        );
+    });
+    it.each([
+        [-60, '+01:00'],
+        [0, '+00:00'],
+        [480, '-08:00'],
+        [-330, '+05:30'],
+        [210, '-03:30'],
+    ])('writes an offset of %i minutes from UTC as %s', (minutes, offset) => {
+        jest.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(minutes);
+        expect(formatLocalDateTime(new Date(2026, 2, 1, 0, 1, 7)).slice(-6)).toBe(
+            offset
+        );
+    });
+});
+
 describe('formatValue', () => {
     it('formats scalars', () => {
         expect(formatValue(makeColumn('str'), 'a, b')).toBe('a, b');
@@ -106,10 +151,10 @@ describe('formatValue', () => {
         expect(formatValue(makeColumn('bool'), true)).toBe('true');
         expect(formatValue(makeColumn('bool'), false)).toBe('false');
     });
-    it('formats a date as ISO 8601 in UTC', () => {
-        const date = new Date(Date.UTC(2026, 9, 5, 12, 30, 15, 250));
-        expect(formatValue(makeColumn('datetime'), date)).toBe(
-            '2026-10-05T12:30:15.250Z'
+    it('formats a date as ISO 8601 in the time zone of the browser', () => {
+        const date = new Date(2026, 9, 5, 12, 30, 15, 250);
+        expect(formatValue(makeColumn('datetime'), date)).toMatch(
+            /^2026-10-05T12:30:15\.250[+-]\d\d:\d\d$/
         );
         expect(formatValue(makeColumn('datetime'), new Date(NaN))).toBe('');
     });

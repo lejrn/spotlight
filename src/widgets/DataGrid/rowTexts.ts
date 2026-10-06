@@ -42,6 +42,24 @@ export const formatFloat32 = (value: number): string => {
     return String(value);
 };
 
+const pad = (value: number, length = 2): string => String(value).padStart(length, '0');
+
+/**
+ * The date and time as ISO 8601 text in the time zone of the browser, with its offset
+ * from UTC, as in `2026-03-01T00:01:00+01:00`. It is the day and time the table shows
+ * (also in the offset, which the table does not show), and it still names one instant.
+ */
+export const formatLocalDateTime = (date: Date): string => {
+    const offset = -Math.round(date.getTimezoneOffset());
+    const milliseconds = date.getMilliseconds();
+    return (
+        `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+        `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+        (milliseconds > 0 ? `.${pad(milliseconds, 3)}` : '') +
+        `${offset < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`
+    );
+};
+
 /**
  * Format a value of the table as text. Missing values are empty.
  */
@@ -60,7 +78,7 @@ export const formatValue = (column: DataColumn, value: unknown): string => {
             return value instanceof Date
                 ? Number.isNaN(value.getTime())
                     ? ''
-                    : value.toISOString()
+                    : formatLocalDateTime(value)
                 : String(value);
         case 'Category':
             return isCategorical(type)
