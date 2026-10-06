@@ -167,6 +167,33 @@ def test_copy_values_of_selected_rows_copies_the_full_texts(
         ]
 
 
+def test_copy_values_of_selected_rows_copies_long_texts_with_emoji_in_full(
+    webdriver: WebDriver,
+    frontend_base_url: str,
+    loaded_selection_example_dataset: Any,
+    skip_tour: None,
+) -> None:
+    """
+    test a long text with emoji is copied in full, although the backend counts its
+    length in characters and the table in UTF-16 code units
+    """
+    texts = selection_example_texts(40)
+    assert len(texts[9]) > 100
+    assert "\U0001f600" in texts[9]
+    with screenshot_exception(webdriver):
+        open_app(webdriver, frontend_base_url)
+
+        ctrl_click(webdriver, get_table_cell(webdriver, 9))
+        record_clipboard(webdriver)
+
+        ActionChains(webdriver).context_click(
+            get_table_header(webdriver, "note")
+        ).perform()
+        wait_for_text_element(webdriver, "Copy Values of Selected Rows (1)").click()
+        time.sleep(1)
+        assert get_copied_texts(webdriver) == [texts[9]]
+
+
 def test_copy_values_of_selected_rows_needs_selected_rows(
     webdriver: WebDriver,
     frontend_base_url: str,
