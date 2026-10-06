@@ -5,6 +5,12 @@
     -ms-user-select: none; /* IE 10+ */
 }
 
+/* Before the app starts, the page is dark if the system asks for it. The app sets
+   the color scheme itself, see src/styles/GlobalStyles.tsx. */
+:root {
+    color-scheme: light dark;
+}
+
 body {
     overflow: hidden;
 }

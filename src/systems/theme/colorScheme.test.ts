@@ -1,9 +1,26 @@
 import {
+    colorSchemeOfTheme,
     getColorScheme,
     resolveColor,
     setColorScheme,
     subscribeColorScheme,
 } from './colorScheme';
+
+describe('colorSchemeOfTheme', () => {
+    it('is the color scheme of the theme', () => {
+        expect(colorSchemeOfTheme('light', 'dark')).toBe('light');
+        expect(colorSchemeOfTheme('dark', 'light')).toBe('dark');
+    });
+
+    it('is the color scheme of the system for the system theme', () => {
+        expect(colorSchemeOfTheme('system', 'dark')).toBe('dark');
+        expect(colorSchemeOfTheme('system', 'light')).toBe('light');
+    });
+
+    it('is the color scheme of the system for a theme it does not know', () => {
+        expect(colorSchemeOfTheme('solarized' as 'system', 'dark')).toBe('dark');
+    });
+});
 
 describe('setColorScheme', () => {
     afterEach(() => setColorScheme('light'));

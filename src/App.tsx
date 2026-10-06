@@ -14,7 +14,7 @@ import 'styled-components';
 import usePluginStore from './stores/pluginStore';
 import DragContext from './systems/dnd/DragContext';
 import LoadingError from './components/LoadingError';
-import { useColorScheme } from './systems/theme';
+import { useApplyTheme, useColorScheme, useSettingsLoaded } from './systems/theme';
 
 const Wrapper = tw.main`bg-gray-200 text-midnight-600 w-screen h-screen relative overflow-hidden`;
 
@@ -28,6 +28,9 @@ const App = (): JSX.Element => {
     const plugins = usePluginStore((state) => state.plugins);
     const loading = useDataset(loadingSelector) || plugins === undefined;
     const loadingError = useDataset(loadingErrorSelector);
+
+    const settingsLoaded = useSettingsLoaded();
+    useApplyTheme();
     const colorScheme = useColorScheme();
 
     const workspace = useRef<WorkspaceHandle>(null);
@@ -43,6 +46,9 @@ const App = (): JSX.Element => {
             document.title = 'Spotlight';
         }
     }, [filename]);
+
+    // show nothing before the theme is known to not flash in the wrong color scheme
+    if (!settingsLoaded) return <></>;
 
     return (
         <DragContext>

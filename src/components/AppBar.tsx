@@ -8,6 +8,7 @@ import NumberIcon from '../icons/Number';
 import SelectionIcon from '../icons/Selection';
 import LassoIcon from '../icons/Lasso';
 import RectangularSelectionIcon from '../icons/RectangularSelection';
+import ThemeIcon from '../icons/Theme';
 import Button from './ui/Button';
 import ToggleButton from './ui/ToggleButton';
 import Dialog from './ui/Dialog';
@@ -27,7 +28,13 @@ import { useColors } from '../stores/colors';
 import ColorPaletteSelect from './ui/ColorPaletteSelect';
 import { categoricalPalettes, continuousPalettes } from '../palettes';
 import Select from './ui/Select';
-import { Notation, notations, useAppSettings } from '../stores/appSettings';
+import {
+    Notation,
+    notations,
+    Theme,
+    themes,
+    useAppSettings,
+} from '../stores/appSettings';
 import { SelectionMode } from './shared/Plot';
 
 const NavBar = tw.nav`py-0.5 px-1 bg-gray-200 flex items-center w-full top-0 z-10 border-b border-gray-400`;
@@ -285,6 +292,58 @@ const NumberMenu = () => {
     );
 };
 
+const themeLabels: Record<Theme, string> = {
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+};
+
+const ThemeMenuContent = (): JSX.Element => {
+    const theme = useAppSettings((s) => s.theme);
+    const setTheme = useAppSettings((s) => s.setTheme);
+    const dropdown = useContext(DropdownContext);
+
+    const selectTheme = useCallback(
+        (theme: Theme) => {
+            setTheme(theme);
+            dropdown.hide();
+        },
+        [setTheme, dropdown]
+    );
+
+    return (
+        <Menu tw="w-44">
+            <Menu.Title>Theme</Menu.Title>
+            {themes.map((value) => (
+                <Menu.Item key={value}>
+                    <ToggleButton
+                        tw="w-full"
+                        data-test-tag={`theme-${value}`}
+                        checked={theme === value}
+                        onChange={() => selectTheme(value)}
+                    >
+                        <div tw="flex flex-row font-normal w-full items-center content-center">
+                            <span tw="ml-1 text-sm">{themeLabels[value]}</span>
+                        </div>
+                    </ToggleButton>
+                </Menu.Item>
+            ))}
+        </Menu>
+    );
+};
+
+const ThemeMenu = () => {
+    const content = <ThemeMenuContent />;
+
+    return (
+        <div data-test-tag="theme-dropdown">
+            <Dropdown content={content} tooltip="Theme">
+                <ThemeIcon />
+            </Dropdown>
+        </div>
+    );
+};
+
 const UpgradeButton = (): JSX.Element => {
     return (
         <a href="mailto:info@renumics.com">
@@ -317,6 +376,7 @@ const AppBar = (): JSX.Element => {
                 <SelectionMenu />
                 <ColorMenu />
                 <NumberMenu />
+                <ThemeMenu />
                 <HelpMenu />
                 <GitHubButton />
                 {appBarItems.map((item, i) => (

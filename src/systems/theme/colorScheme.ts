@@ -1,7 +1,29 @@
 import { useSyncExternalStore } from 'react';
+import type { Theme } from '../../stores/appSettings';
 import { ColorName, ColorScheme, colorHex } from '../../styles/colors';
 
-let colorScheme: ColorScheme = 'light';
+const prefersDark =
+    typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : undefined;
+
+/** The color scheme the operating system or browser asks for */
+export function getSystemColorScheme(): ColorScheme {
+    return prefersDark?.matches ? 'dark' : 'light';
+}
+
+/** Get notified when the operating system or browser asks for another color scheme */
+export function subscribeSystemColorScheme(listener: () => void): () => void {
+    prefersDark?.addEventListener('change', listener);
+    return () => prefersDark?.removeEventListener('change', listener);
+}
+
+/** The color scheme of a theme setting, 'system' follows the system */
+export function colorSchemeOfTheme(theme: Theme, system: ColorScheme): ColorScheme {
+    return theme === 'light' || theme === 'dark' ? theme : system;
+}
+
+let colorScheme: ColorScheme = getSystemColorScheme();
 const listeners = new Set<() => void>();
 
 /** The color scheme the page is displayed in */
@@ -44,3 +66,5 @@ export function useColorScheme(): ColorScheme {
 export function resolveColor(name: ColorName): string {
     return colorHex(name, colorScheme);
 }
+
+setColorScheme(colorScheme);
