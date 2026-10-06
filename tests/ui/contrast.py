@@ -1,4 +1,4 @@
-"""Check the contrast of the texts on the page"""
+"""Check the contrast of the texts and icons on the page"""
 
 from typing import Any, Dict, List
 
@@ -7,8 +7,10 @@ from selenium.webdriver.remote.webdriver import WebDriver
 #: Text of at least this size (px) is large, a bold text of 18.66px as well
 LARGE_TEXT_SIZE = 24
 
-_LOW_CONTRAST_TEXTS_SCRIPT = """
-const minimum = arguments[0];
+#: Javascript functions to compute the colors that are shown: the contrast of two colors, the
+#: background of an element (its colors and the colors of its ancestors up to the first opaque
+#: one) and the opacity of an element and its ancestors
+_COLOR_FUNCTIONS = """
 const parse = (s) => {
     const m = s.match(/rgba?\\(([^)]+)\\)/);
     if (!m) return null;
@@ -29,7 +31,6 @@ const over = (top, bottom) => {
     const mix = (t, b) => (t * top.a + b * bottom.a * (1 - top.a)) / a;
     return {r: mix(top.r, bottom.r), g: mix(top.g, bottom.g), b: mix(top.b, bottom.b), a};
 };
-// the background is the colors of the element and its ancestors up to the first opaque one
 const backgroundOf = (element) => {
     const stack = [];
     for (let e = element; e && e.nodeType === 1; e = e.parentElement) {
@@ -46,7 +47,14 @@ const opacityOf = (element) => {
     }
     return opacity;
 };
+"""
 
+_LOW_CONTRAST_TEXTS_SCRIPT = (
+    """
+const minimum = arguments[0];
+"""
+    + _COLOR_FUNCTIONS
+    + """
 const found = [];
 const seen = new Set();
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -77,7 +85,24 @@ for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     }
 }
 return found;
-""" % {"large": LARGE_TEXT_SIZE}
+"""
+    % {"large": LARGE_TEXT_SIZE}
+)
+
+_CONTRAST_OF_SCRIPT = (
+    """
+const [selector, property, pseudo] = arguments;
+"""
+    + _COLOR_FUNCTIONS
+    + """
+const element = document.querySelector(selector);
+if (!element) return null;
+const color = parse(getComputedStyle(element, pseudo || null)[property]);
+const background = backgroundOf(element);
+const shown = over({...color, a: color.a * opacityOf(element)}, background);
+return ratio(shown, background);
+"""
+)
 
 
 def get_low_contrast_texts(
@@ -90,3 +115,18 @@ def get_low_contrast_texts(
     return driver.execute_script(  # type: ignore[no-any-return]
         _LOW_CONTRAST_TEXTS_SCRIPT, minimum
     )
+
+
+def get_contrast_of(
+    driver: WebDriver, css_selector: str, css_property: str, pseudo_element: str = ""
+) -> float:
+    """
+    get the contrast between a color of the first element that matches the css selector,
+    for example 'fill' of an icon or 'color' of '::placeholder', and the background
+    behind it. The opacity of the element is taken into account.
+    """
+    contrast = driver.execute_script(
+        _CONTRAST_OF_SCRIPT, css_selector, css_property, pseudo_element
+    )
+    assert contrast is not None, f"no element matches '{css_selector}'"
+    return float(contrast)

@@ -217,7 +217,7 @@ const ViewConfigurator = (): JSX.Element => {
             </div>
             <div tw="flex flex-row justify-end p-1">
                 <Button
-                    tw="bg-green-600 text-white p-1 rounded w-auto disabled:bg-gray-200 disabled:hover:bg-gray-200 disabled:text-gray-500 disabled:hover:text-gray-500 hover:bg-green-200 hover:text-white"
+                    tw="bg-green-600 text-white p-1 rounded w-auto disabled:bg-gray-200 disabled:hover:bg-gray-200 disabled:text-gray-500 disabled:hover:text-gray-500 hover:bg-green-200 hover:text-midnight-600"
                     disabled={!compatibleView || !isViewSatisfied || !columns.length}
                     onClick={handleAdd}
                 >

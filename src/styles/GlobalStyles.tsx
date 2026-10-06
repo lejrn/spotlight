@@ -31,6 +31,17 @@ const CustomStyles = createGlobalStyle`
     color: ${cssColor('gray.400')};
   }
 
+  /* the placeholder of the light theme is too faint on the dark background, also on the
+     background a browser gives an input that has none (#3b3b3b in Chrome) */
+  :root[data-theme='dark'] input::placeholder, :root[data-theme='dark'] textarea::placeholder {
+    color: ${cssColor('gray.800')};
+  }
+
+  /* flexlayout draws the close icon of the tabs with this color, which it does not define */
+  :root {
+    --color-icon: ${cssColor('black')};
+  }
+
   :root[data-theme='dark'] {
     --toastify-color-dark: ${cssColor('gray.100')};
     --toastify-text-color-dark: ${cssColor('midnight.600')};
