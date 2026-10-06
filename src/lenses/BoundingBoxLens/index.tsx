@@ -7,7 +7,7 @@ import chroma from 'chroma-js';
 import _ from 'lodash';
 import { useColorTransferFunction } from '../../hooks';
 import { useDataformat } from '../../dataformat';
-import { NO_DATA as NO_DATA_COLOR } from '../../palettes';
+import { colorHex } from '../../styles/colors';
 import { unknownDataType } from '../../datatypes';
 
 type BBox = [number, number, number, number];
@@ -17,6 +17,9 @@ interface Label {
 }
 
 const NO_VALUES: unknown[] = [];
+
+// The boxes are drawn on the image, so their color does not follow the color scheme
+const NO_DATA_COLOR = chroma(colorHex('gray.200', 'light'));
 
 function useLabels(column?: DataColumn, value?: unknown): Label[] {
     const colorFunc = useColorTransferFunction(

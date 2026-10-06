@@ -1,8 +1,8 @@
 import * as d3 from 'd3';
 import { useDataformat } from '../../../dataformat';
 import { FunctionComponent, useContext, useEffect } from 'react';
-import { theme } from 'twin.macro';
 import PlotContext from './PlotContext';
+import { cssColor } from '../../../styles/colors';
 
 interface Props {
     caption?: string;
@@ -45,19 +45,19 @@ const YAxis: FunctionComponent<Props> = ({ caption }) => {
             .tickFormat((value) => formatter.formatFloat(value as number));
 
         group.style('font-size', '0.75rem');
-        group.style('color', theme`colors.gray.900`);
+        group.style('color', cssColor('gray.900'));
         group.select<SVGGElement>('g.axis').call(axis);
 
         group
             .selectAll('path.domain')
             .attr('d', `M0,0H14V${height}H0`)
             .style('stroke-width', 1)
-            .attr('fill', theme`colors.gray.100`)
-            .attr('stroke', theme`colors.gray.600`);
+            .attr('fill', cssColor('gray.100'))
+            .attr('stroke', cssColor('gray.600'));
         group
             .selectAll('.tick line')
             .style('stroke-width', 1)
-            .attr('stroke', theme`colors.gray.600`)
+            .attr('stroke', cssColor('gray.600'))
             .attr('x1', 0)
             .attr('x2', 14);
         group.selectAll('.tick text').attr('x', 18).attr('text-anchor', 'start');
@@ -67,7 +67,7 @@ const YAxis: FunctionComponent<Props> = ({ caption }) => {
             .attr('transform', 'translate(4, 3), rotate(90)')
             .attr('font-size', '0.75rem')
             .attr('font-weight', 'bold')
-            .attr('color', theme`colors.midnight.600`)
+            .attr('color', cssColor('midnight.600'))
             .attr('text-anchor', 'start')
             .text(caption ?? '');
     }, [transform, svgRef, width, height, yScale, caption, formatter]);

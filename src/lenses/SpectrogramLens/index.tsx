@@ -4,7 +4,8 @@ import LoadingIndicator from '../../components/LoadingIndicator';
 import * as d3 from 'd3';
 import { isAudio } from '../../datatypes';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import tw, { styled, theme } from 'twin.macro';
+import tw, { styled } from 'twin.macro';
+import { cssColor } from '../../styles/colors';
 import { default as WaveSurfer, default as WebAudio } from 'wavesurfer.js';
 import { ColorsState, useColors } from '../../stores/colors';
 import { Lens } from '../../types';
@@ -15,7 +16,7 @@ import { fixWindow, freqType, unitType, amplitudeToDb } from './Spectrogram';
 
 const Container = tw.div`flex flex-col w-full h-full items-stretch justify-center`;
 const EmptyNote = styled.p`
-    color: ${theme`colors.gray.500`};
+    color: ${cssColor('gray.500')};
     ${tw`flex h-full items-center justify-center`}
 `;
 
@@ -99,14 +100,14 @@ const drawScale = (
     d3.select(scaleContainer)
         .select<SVGSVGElement>('g')
         .call(axis)
-        .attr('color', theme`colors.white`);
+        .attr('color', cssColor('paper'));
 
     // Offset ticks upwards
     d3.select(scaleContainer)
         .select<SVGSVGElement>('g')
         .selectAll('text')
         .attr('transform', 'translate(-1,-5)')
-        .attr('color', theme`colors.white`);
+        .attr('color', cssColor('paper'));
 };
 
 const SpectrogramLens: Lens = ({ columns, urls, values }) => {
@@ -430,7 +431,7 @@ const SpectrogramLens: Lens = ({ columns, urls, values }) => {
                         .attr('x', coords[0])
                         .attr('y', coords[1])
                         .attr('font-size', 10)
-                        .attr('fill', theme`colors.white`);
+                        .attr('fill', cssColor('paper'));
                 } else if (freqScale === 'mel') {
                     let y = height - coords[1];
 
@@ -448,7 +449,7 @@ const SpectrogramLens: Lens = ({ columns, urls, values }) => {
                         .attr('x', coords[0])
                         .attr('y', coords[1])
                         .attr('font-size', 10)
-                        .attr('fill', theme`colors.white`);
+                        .attr('fill', cssColor('paper'));
                 } else {
                     //if (freqScale === 'linear') {
                     const domain = [upperLimit, 0];
@@ -460,7 +461,7 @@ const SpectrogramLens: Lens = ({ columns, urls, values }) => {
                         .attr('x', coords[0])
                         .attr('y', coords[1])
                         .attr('font-size', 10)
-                        .attr('fill', theme`colors.white`);
+                        .attr('fill', cssColor('paper'));
                 }
             })
             .on('mouseenter', () => {

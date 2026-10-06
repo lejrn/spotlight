@@ -1,10 +1,11 @@
 import React, { ComponentProps, useRef, useState } from 'react';
 import { BsPauseCircle, BsPlayCircle, BsStopCircle } from 'react-icons/bs';
 import ReactPlayer from 'react-player';
-import tw, { styled, theme } from 'twin.macro';
+import tw, { styled } from 'twin.macro';
 import BaseButton from '../components/ui/Button';
 import ToggleButton from '../components/ui/ToggleButton';
 import { Lens, LensProps } from '../types';
+import { cssColor } from '../styles/colors';
 
 type ProgressCallback = ComponentProps<typeof ReactPlayer>['onProgress'];
 
@@ -15,7 +16,7 @@ const Container = tw.div`flex flex-col w-full h-full items-stretch overflow-hidd
 const Toolbar = tw.div`flex flex-row items-center p-1`;
 const VideoWrapper = tw.div`w-full h-full overflow-hidden`;
 const Note = styled.p`
-    color: ${theme`colors.gray.500`};
+    color: ${cssColor('gray.500')};
     ${tw`flex h-full items-center justify-center`}
 `;
 
@@ -126,7 +127,7 @@ const VideoView: Lens = ({ url }: LensProps) => {
             ) : unsupported ? (
                 <Note>Unsupported Format</Note>
             ) : (
-                <VideoWrapper style={{ background: theme`colors.black` }}>
+                <VideoWrapper style={{ background: cssColor('ink') }}>
                     <ReactPlayer
                         playing={isPlaying}
                         ref={videoPlayer}

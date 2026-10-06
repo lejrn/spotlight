@@ -1,9 +1,9 @@
 import { RefObject, useCallback, useEffect } from 'react';
 import { VariableSizeGrid as Grid } from 'react-window';
 import { useDataset } from '../../../stores/dataset';
-import { theme } from 'twin.macro';
 import { useTableView } from '../context/tableViewContext';
 import useSort from './useSort';
+import { cssColor } from '../../../styles/colors';
 
 function useHighlight(grid: RefObject<Grid>): () => void {
     const { tableView } = useTableView();
@@ -33,9 +33,9 @@ function useHighlight(grid: RefObject<Grid>): () => void {
             let bg = '';
 
             if (selected) {
-                bg = highlighted ? theme`colors.blue.200` : theme`colors.blue.100`;
+                bg = highlighted ? cssColor('blue.200') : cssColor('blue.100');
             } else {
-                bg = highlighted ? theme`colors.gray.100` : '';
+                bg = highlighted ? cssColor('gray.100') : '';
             }
 
             if (cell.style.backgroundColor !== bg) {

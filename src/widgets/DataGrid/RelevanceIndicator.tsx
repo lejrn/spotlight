@@ -3,8 +3,8 @@ import Tooltip from '../../components/ui/Tooltip';
 import { useDataformat } from '../../dataformat';
 import { FunctionComponent, useCallback } from 'react';
 import { Dataset, useDataset } from '../../stores/dataset';
-import { theme } from 'twin.macro';
 import { DataColumn } from '../../types';
+import { cssColor } from '../../styles/colors';
 
 interface Props {
     column: DataColumn;
@@ -17,16 +17,16 @@ const RelevanceIndicator: FunctionComponent<Props> = ({ column }) => {
     );
     const columnRelevance = useDataset(relevanceSelector);
 
-    let relevanceColor = theme`colors.gray.300`;
+    let relevanceColor = cssColor('gray.300');
     let relevanceMagnitude = 'No';
     if (columnRelevance > 0.8) {
-        relevanceColor = theme`colors.red.600`;
+        relevanceColor = cssColor('red.600');
         relevanceMagnitude = 'High';
     } else if (columnRelevance > 0.5) {
-        relevanceColor = theme`colors.yellow.600`;
+        relevanceColor = cssColor('yellow.600');
         relevanceMagnitude = 'Medium';
     } else if (columnRelevance > 0.2) {
-        relevanceColor = theme`colors.gray.600`;
+        relevanceColor = cssColor('gray.600');
         relevanceMagnitude = 'Low';
     }
 

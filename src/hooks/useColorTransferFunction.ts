@@ -5,7 +5,8 @@ import { useMemo } from 'react';
 import { useColors } from '../stores/colors';
 import { makeStats } from '../stores/dataset/statisticsFactory';
 import { ColumnData } from '../types';
-import { NO_DATA as NO_DATA_COLOR } from '../palettes';
+import { noDataColor } from '../palettes';
+import { useColorScheme } from '../systems/theme';
 
 const MAX_VALUES_FOR_INT_CATEGORY = 100;
 
@@ -74,6 +75,7 @@ export const createCategoricalTransferFunction = (
     const uniqueValues = _.uniq(values).sort();
     const palette = useColors.getState().categoricalPalette;
     const colorScale = palette.scale();
+    const noData = noDataColor();
 
     // The provided types for chroma.scale.classes are incomplete
     // and don't allow calling scale.classes to aquire the configured classes
@@ -85,7 +87,7 @@ export const createCategoricalTransferFunction = (
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const tf = ((val: any) => {
-        return colorMap.get(val) ?? NO_DATA_COLOR;
+        return colorMap.get(val) ?? noData;
     }) as CategoricalTransferFunction;
 
     tf.kind = 'categorical';
@@ -171,6 +173,8 @@ export const createColorTransferFunction = (
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const useColorTransferFunction = (data: any[], dtype: DataType | undefined) => {
     const colors = useColors();
+    // the color of missing values depends on the color scheme
+    const colorScheme = useColorScheme();
     return useMemo(
         () =>
             createColorTransferFunction(
@@ -180,7 +184,15 @@ export const useColorTransferFunction = (data: any[], dtype: DataType | undefine
                 colors.continuousInts,
                 colors.continuousCategories
             ),
-        [dtype, data, colors.robust, colors.continuousInts, colors.continuousCategories]
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [
+            dtype,
+            data,
+            colors.robust,
+            colors.continuousInts,
+            colors.continuousCategories,
+            colorScheme,
+        ]
     );
 };
 

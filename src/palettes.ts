@@ -1,21 +1,22 @@
 import chroma from 'chroma-js';
 import _ from 'lodash';
-import { theme as twTheme } from 'twin.macro';
+import { colorHex } from './styles/colors';
+import { resolveColor } from './systems/theme/colorScheme';
 
-export const NO_DATA = chroma(twTheme`colors.gray.200`);
+/** The color of missing values, it is faint on the background of the color scheme */
+export const noDataColor = (): chroma.Color => chroma(resolveColor('gray.200'));
 
-// note: the return value of the twin.macro theme has an incompatible type but is actually
-// replaced by a compatible string for the css colors, hence the complicated type conversion
+// The colors of the data do not follow the color scheme
 const themeColors = {
-    black: chroma(twTheme('colors.black') as unknown as string),
-    white: chroma(twTheme('colors.white') as unknown as string),
-    gray: chroma(twTheme('colors.gray.600') as unknown as string),
-    red: chroma(twTheme('colors.red.600') as unknown as string),
-    yellow: chroma(twTheme('colors.yellow.600') as unknown as string),
-    green: chroma(twTheme('colors.green.600') as unknown as string),
-    blue: chroma(twTheme('colors.blue.600') as unknown as string),
-    purple: chroma(twTheme('colors.purple.600') as unknown as string),
-    primary: chroma(twTheme('colors.blue.600') as unknown as string),
+    black: chroma(colorHex('black', 'light')),
+    white: chroma(colorHex('white', 'light')),
+    gray: chroma(colorHex('gray.600', 'light')),
+    red: chroma(colorHex('red.600', 'light')),
+    yellow: chroma(colorHex('yellow.600', 'light')),
+    green: chroma(colorHex('green.600', 'light')),
+    blue: chroma(colorHex('blue.600', 'light')),
+    purple: chroma(colorHex('purple.600', 'light')),
+    primary: chroma(colorHex('blue.600', 'light')),
 };
 
 const MPN65_PALETTE = [
@@ -187,7 +188,7 @@ export type Palette = ContinuousPalette | CategoricalPalette | ConstantPalette;
 const constantBluePalette: ConstantPalette = {
     name: 'Constant',
     kind: 'constant',
-    scale: () => chroma.scale([themeColors.primary]).nodata(NO_DATA).classes(1),
+    scale: () => chroma.scale([themeColors.primary]).nodata(noDataColor()).classes(1),
 };
 
 const divergingWinter: ContinuousPalette = {
@@ -217,7 +218,7 @@ const divergingWinter: ContinuousPalette = {
                 '#00f386',
                 '#00ff80',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const divergingAutumn: ContinuousPalette = {
@@ -247,7 +248,7 @@ const divergingAutumn: ContinuousPalette = {
                 '#fff300',
                 '#ffff00',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const divergingSpectral: ContinuousPalette = {
@@ -277,7 +278,7 @@ const divergingSpectral: ContinuousPalette = {
                 '#4a69af',
                 '#5e4fa2',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 const viridisPalette: ContinuousPalette = {
     name: 'Viridis',
@@ -305,7 +306,7 @@ const viridisPalette: ContinuousPalette = {
                 '#DCE319',
                 '#FDE725',
             ])
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .mode('lab'),
 };
 
@@ -325,7 +326,7 @@ const continuousPlasmaPalette: ContinuousPalette = {
                 '#f4c731',
                 '#f0f921',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const continuousInfernoPalette: ContinuousPalette = {
@@ -344,7 +345,7 @@ const continuousInfernoPalette: ContinuousPalette = {
                 '#fcc390',
                 '#fcfdbf',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const rainbowPalette: ContinuousPalette = {
@@ -366,7 +367,7 @@ const rainbowPalette: ContinuousPalette = {
                 '#c100ff',
                 '#ff00bf',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const jetPalette: ContinuousPalette = {
@@ -396,7 +397,7 @@ const jetPalette: ContinuousPalette = {
                 '#bd0000',
                 '#800000',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const gnuplot2Palette: ContinuousPalette = {
@@ -425,7 +426,7 @@ const gnuplot2Palette: ContinuousPalette = {
                 '#fff20d',
                 '#ffff57',
             ])
-            .nodata(NO_DATA),
+            .nodata(noDataColor()),
 };
 
 const mpn65Palette: CategoricalPalette = {
@@ -434,7 +435,7 @@ const mpn65Palette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(MPN65_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, MPN65_PALETTE.length - 1])
             .classes(MPN65_PALETTE.length),
     maxClasses: MPN65_PALETTE.length,
@@ -446,7 +447,7 @@ const set1Palette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(SET1_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, SET1_PALETTE.length - 1])
             .classes(SET1_PALETTE.length),
     maxClasses: SET1_PALETTE.length,
@@ -458,7 +459,7 @@ const set2Palette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(SET2_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, SET2_PALETTE.length - 1])
             .classes(SET2_PALETTE.length),
     maxClasses: SET2_PALETTE.length,
@@ -470,7 +471,7 @@ const set3Palette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(SET3_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, SET3_PALETTE.length - 1])
             .classes(SET3_PALETTE.length),
     maxClasses: SET3_PALETTE.length,
@@ -482,7 +483,7 @@ const tab10Palette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(TAB10_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, TAB10_PALETTE.length - 1])
             .classes(TAB10_PALETTE.length),
     maxClasses: TAB10_PALETTE.length,
@@ -494,7 +495,7 @@ const tab20Palette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(TAB20_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, TAB20_PALETTE.length - 1])
             .classes(TAB20_PALETTE.length),
     maxClasses: TAB20_PALETTE.length,
@@ -506,7 +507,7 @@ const wongPalette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(WONG_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, WONG_PALETTE.length - 1])
             .classes(WONG_PALETTE.length),
     maxClasses: WONG_PALETTE.length,
@@ -518,7 +519,7 @@ const ibmPalette: CategoricalPalette = {
     scale: () =>
         chroma
             .scale(IBM_PALETTE)
-            .nodata(NO_DATA)
+            .nodata(noDataColor())
             .domain([0, IBM_PALETTE.length - 1])
             .classes(IBM_PALETTE.length),
     maxClasses: IBM_PALETTE.length,

@@ -1,8 +1,8 @@
 import * as d3 from 'd3';
 import _ from 'lodash';
 import { useEffect, useRef } from 'react';
-import { theme } from 'twin.macro';
 import { Bin, HistogramData } from './types';
+import { cssColor } from '../../styles/colors';
 
 const MAX_DISCRETE_BINS_TO_RENDER_TICKS = 25;
 
@@ -57,8 +57,8 @@ const DiscreteXAxis = ({ width, height, xBins }: Props): JSX.Element => {
 
         group.attr('transform', `translate(0,${height - xAxisHeight})`).call(xAxis);
 
-        group.selectAll('path.domain').style('color', theme`colors.gray.400`);
-        group.selectAll('g.tick').style('color', theme`colors.midnight.500`);
+        group.selectAll('path.domain').style('color', cssColor('gray.400'));
+        group.selectAll('g.tick').style('color', cssColor('midnight.500'));
         group
             .selectAll('g.tick')
             .select<SVGTextElement>('text')
@@ -95,13 +95,13 @@ const ContinuousXAxis = ({ width, height, xBins }: Props): JSX.Element => {
 
         group.attr('transform', `translate(0,${height - xAxisHeight})`).call(xAxis);
 
-        group.selectAll('path.domain').style('color', theme`colors.gray.600`);
+        group.selectAll('path.domain').style('color', cssColor('gray.600'));
 
-        group.selectAll('g.tick > line').style('color', theme`colors.gray.600`);
+        group.selectAll('g.tick > line').style('color', cssColor('gray.600'));
 
         group
             .selectAll('g.tick > text')
-            .style('color', theme`colors.midnight.500`)
+            .style('color', cssColor('midnight.500'))
             .style('text-anchor', 'middle');
 
         group

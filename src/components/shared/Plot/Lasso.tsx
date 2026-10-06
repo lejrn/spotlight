@@ -1,8 +1,8 @@
 import * as d3 from 'd3';
 import { useContext, useEffect } from 'react';
-import { theme } from 'twin.macro';
 import PlotContext from './PlotContext';
 import { MergeStrategy, Point2d } from './types';
+import { cssColor } from '../../../styles/colors';
 
 interface Props {
     hidden: boolean[];
@@ -52,9 +52,9 @@ function findOrCreateGroup(svgElement: SVGSVGElement) {
         // d3.polygonContains uses an even odd rule, so a self intersecting
         // lasso is filled exactly like it is selected
         .attr('fill-rule', 'evenodd')
-        .attr('fill', theme`colors.gray.700`)
+        .attr('fill', cssColor('gray.700'))
         .attr('fill-opacity', 0.3)
-        .attr('stroke', theme`colors.gray.900`)
+        .attr('stroke', cssColor('gray.900'))
         .attr('stroke-width', 1)
         .attr('stroke-dasharray', '4 2')
         .attr('stroke-linejoin', 'round');

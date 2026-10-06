@@ -3,7 +3,7 @@ import useSize from '../../hooks/useSize';
 import { useMemo, useRef } from 'react';
 import { useColors } from '../../lib';
 import type { Cell, MatrixData } from './types';
-import { theme } from 'twin.macro';
+import { cssColor } from '../../styles/colors';
 
 interface Props {
     data: MatrixData;
@@ -52,7 +52,8 @@ const Matrix = ({ data, onHoverCell, onClickCell }: Props): JSX.Element => {
 
         const bgColor = colorScale(bucket.rows.length);
         const isBgDark = bgColor.get('oklab.l') < 0.5;
-        const fgColorCss = isBgDark ? theme`colors.white` : theme`colors.black`;
+        // the color of the cell comes from the data, so its label does not follow the color scheme
+        const fgColorCss = isBgDark ? cssColor('paper') : cssColor('ink');
 
         return (
             <g
@@ -75,7 +76,7 @@ const Matrix = ({ data, onHoverCell, onClickCell }: Props): JSX.Element => {
                     height={yScale.bandwidth()}
                     fill={bgColor.css()}
                     rx={5}
-                    stroke={theme`colors.white`}
+                    stroke={cssColor('white')}
                 />
                 <text
                     x={left + xScale.bandwidth() / 2}

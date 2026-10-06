@@ -1,7 +1,8 @@
 import * as d3 from 'd3';
 import _ from 'lodash';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
-import { theme } from 'twin.macro';
+import { colorHex } from '../../../styles/colors';
+import { useColorScheme } from '../../../systems/theme';
 import PlotContext from './PlotContext';
 import { MergeStrategy, Point2d } from './types';
 
@@ -24,9 +25,16 @@ function drawCircle(
     ctx.fill();
 }
 
-function fade(ctx: CanvasRenderingContext2D, opacity: number) {
+/** The colors of the plot that follow the color scheme */
+interface PointsTheme {
+    background: string;
+    selected: string;
+    highlightedSelected: string;
+}
+
+function fade(ctx: CanvasRenderingContext2D, opacity: number, theme: PointsTheme) {
     ctx.globalAlpha = opacity;
-    ctx.fillStyle = theme`colors.white`;
+    ctx.fillStyle = theme.background;
     ctx.fillRect(0, 0, ctx.canvas.clientWidth, ctx.canvas.clientHeight);
 }
 
@@ -41,7 +49,8 @@ function drawPoints(
     active: boolean,
     xScale: d3.ScaleContinuousNumeric<number, number>,
     yScale: d3.ScaleContinuousNumeric<number, number>,
-    transform: d3.ZoomTransform
+    transform: d3.ZoomTransform,
+    theme: PointsTheme
 ) {
     for (let i = 0; i < points.length; i++) {
         if (!hidden[i]) continue;
@@ -56,7 +65,7 @@ function drawPoints(
             transform
         );
     }
-    fade(ctx, 0.85);
+    fade(ctx, 0.85, theme);
 
     for (let i = 0; i < points.length; i++) {
         if (isPointHighlighted(i) || hidden[i] || selected[i]) continue;
@@ -77,7 +86,7 @@ function drawPoints(
         drawCircle(
             ctx,
             points[i],
-            theme`colors.red.400`,
+            theme.selected,
             sizes[i] * 5.0 + 2.0,
             1.0,
             xScale,
@@ -103,7 +112,7 @@ function drawPoints(
     if (!active) {
         for (let i = 0; i < points.length; ++i) {
             if (isPointHighlighted(i)) {
-                fade(ctx, 0.5);
+                fade(ctx, 0.5, theme);
                 break;
             }
         }
@@ -111,7 +120,7 @@ function drawPoints(
 
     for (let i = 0; i < points.length; i++) {
         if (!isPointHighlighted(i)) continue;
-        const outlineColor = selected[i] ? theme`colors.red.500` : theme`colors.white`;
+        const outlineColor = selected[i] ? theme.highlightedSelected : theme.background;
 
         drawCircle(
             ctx,
@@ -193,6 +202,17 @@ const Points = ({ colors, sizes, hidden, selected, onClick }: Props): JSX.Elemen
         setYScale(() => y);
     }, [setYScale, yDomain, yRange]);
 
+    // the canvas cannot follow the color scheme by itself, it is redrawn
+    const colorScheme = useColorScheme();
+    const theme = useMemo(
+        (): PointsTheme => ({
+            background: colorHex('white', colorScheme),
+            selected: colorHex('red.400', colorScheme),
+            highlightedSelected: colorHex('red.500', colorScheme),
+        }),
+        [colorScheme]
+    );
+
     const draw = useCallback(() => {
         if (!canvas) return;
         const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
@@ -208,7 +228,8 @@ const Points = ({ colors, sizes, hidden, selected, onClick }: Props): JSX.Elemen
             active,
             xScale,
             yScale,
-            transformRef?.current
+            transformRef?.current,
+            theme
         );
     }, [
         canvas,
@@ -222,6 +243,7 @@ const Points = ({ colors, sizes, hidden, selected, onClick }: Props): JSX.Elemen
         isPointHighlighted,
         active,
         transformRef,
+        theme,
     ]);
 
     useEffect(() => {

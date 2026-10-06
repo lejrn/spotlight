@@ -3,8 +3,8 @@ import { TransferFunction } from '../../hooks/useColorTransferFunction';
 import _ from 'lodash';
 import { useEffect, useRef } from 'react';
 import { Dataset, useDataset } from '../../stores/dataset';
-import { theme } from 'twin.macro';
 import { BinKey, Bucket, HistogramData, Stack } from './types';
+import { cssColor } from '../../styles/colors';
 
 interface Props {
     width: number;
@@ -262,7 +262,7 @@ const Bars = ({
             .attr('y', 0)
             .attr('width', width)
             .attr('height', Math.max(0, barHeight + paddingTop))
-            .style('fill', theme`colors.white`)
+            .style('fill', cssColor('white'))
             .on('mouseleave', (event) => {
                 const node = event.currentTarget;
                 onHoverBin();

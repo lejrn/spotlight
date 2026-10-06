@@ -1,5 +1,6 @@
 import chroma, { Color } from 'chroma-js';
-import { theme } from 'twin.macro';
+import { fixedColor } from '../../styles/colors';
+import { resolveColor, useColorScheme } from '../../systems/theme';
 
 interface Props {
     tag: string;
@@ -7,16 +8,17 @@ interface Props {
     className?: string;
 }
 
-const Tag = ({
-    tag,
-    color = chroma(theme`colors.gray.200`),
-    className,
-}: Props): JSX.Element => {
-    const white = chroma(theme`colors.white`);
-    const black = chroma(theme`colors.black`);
+const PAPER = chroma(fixedColor('paper'));
+const INK = chroma(fixedColor('ink'));
 
+const Tag = ({ tag, color, className }: Props): JSX.Element => {
+    // the default color depends on the color scheme
+    useColorScheme();
+    color = color ?? chroma(resolveColor('gray.200'));
+
+    // the text is drawn on the color, so it does not follow the color scheme
     const textColor =
-        chroma.contrast(color, white) > chroma.contrast(color, black) ? white : black;
+        chroma.contrast(color, PAPER) > chroma.contrast(color, INK) ? PAPER : INK;
 
     return (
         <div

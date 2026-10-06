@@ -4,7 +4,8 @@ import { ComponentProps, FunctionComponent, useCallback } from 'react';
 import { followCursor as followCursorPlugin } from 'tippy.js';
 import type { Instance, Placement } from 'tippy.js';
 import 'tippy.js/dist/tippy.css';
-import tw, { styled, theme } from 'twin.macro';
+import tw, { styled } from 'twin.macro';
+import { cssColor } from '../../styles/colors';
 
 type TippyProps = ComponentProps<typeof Tippy>;
 
@@ -27,7 +28,7 @@ interface Props {
     children: React.ReactNode;
 }
 
-const arrowColor = theme`colors.gray.100`;
+const arrowColor = cssColor('gray.100');
 
 const StyledTippy = styled(Tippy)`
     ${tw`

@@ -1,5 +1,5 @@
 import chroma from 'chroma-js';
-import { theme } from 'twin.macro';
+import { fixedColor } from '../../styles/colors';
 
 interface BBoxProps {
     x: number;
@@ -10,12 +10,13 @@ interface BBoxProps {
     label: string;
 }
 
-const WHITE = chroma(theme`colors.white`);
-const BLACK = chroma(theme`colors.black`);
+// the labels are drawn on the colors of the data, they do not follow the color scheme
+const PAPER = chroma(fixedColor('paper'));
+const INK = chroma(fixedColor('ink'));
 
 const BBox = ({ x, y, width, height, color, label }: BBoxProps) => {
     const textColor =
-        chroma.contrast(color, WHITE) > chroma.contrast(color, BLACK) ? WHITE : BLACK;
+        chroma.contrast(color, PAPER) > chroma.contrast(color, INK) ? PAPER : INK;
 
     const colorCss = color.css();
     const textColorCss = textColor.css();

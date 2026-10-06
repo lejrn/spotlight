@@ -12,6 +12,8 @@ import {
     BsStopCircle,
 } from 'react-icons/bs';
 import tw, { styled, theme } from 'twin.macro';
+import { cssColor } from '../../../styles/colors';
+import { getColorScheme, resolveColor, useColorScheme } from '../../../systems/theme';
 import { notifyProblem } from '../../../notify';
 import WaveSurfer from 'wavesurfer.js';
 import RegionsPlugin from 'wavesurfer.js/dist/plugin/wavesurfer.regions.min.js';
@@ -27,7 +29,7 @@ const Toolbar = tw.div`flex flex-row items-stretch justify-center border-t borde
 const ToolbarButton = tw(Button)`rounded-none py-px`;
 
 const EmptyNote = styled.p`
-    color: ${theme`colors.gray.500`};
+    color: ${cssColor('gray.500')};
     ${tw`flex h-full items-center justify-center`}
 `;
 
@@ -123,7 +125,7 @@ const redrawTimeline = (
     d3.select(timelineContainer)
         .select<SVGSVGElement>('g')
         .call(axis)
-        .attr('color', theme`colors.gray.800`);
+        .attr('color', cssColor('gray.800'));
 
     d3.select(timelineContainer)
         .select<SVGSVGElement>('g')
@@ -182,6 +184,10 @@ const AudioViewer = ({
     const [isPlaying, setIsPlaying] = useState(false);
     const [isReady, setIsReady] = useState(false);
 
+    // the waveform is drawn on a canvas, which cannot follow the color scheme by itself
+    const colorScheme = useColorScheme();
+    const waveformColorScheme = useRef(colorScheme);
+
     const [_repeat, _setRepeat] = useState(false);
     repeat = repeat ?? _repeat;
     onChangeRepeat = onChangeRepeat ?? _setRepeat;
@@ -209,6 +215,7 @@ const AudioViewer = ({
         if (wavesurferElement.current == null) return;
 
         setIsReady(false);
+        waveformColorScheme.current = getColorScheme();
 
         // Initialize waveform and plugin
         waveform.current = WaveSurfer.create({
@@ -219,9 +226,9 @@ const AudioViewer = ({
             mediaControls: false,
             fillParent: true,
             scrollParent: false,
-            progressColor: theme`colors.blue.600`,
+            progressColor: resolveColor('blue.600'),
             responsive: false,
-            waveColor: theme`colors.gray.500`,
+            waveColor: resolveColor('gray.500'),
             cursorColor: 'transparent',
             hideScrollbar: false,
             autoCenter: false,
@@ -338,6 +345,13 @@ const AudioViewer = ({
     ]);
 
     useEffect(() => {
+        if (!isReady || waveformColorScheme.current === colorScheme) return;
+        waveformColorScheme.current = colorScheme;
+        waveform.current?.setWaveColor(resolveColor('gray.500'));
+        waveform.current?.setProgressColor(resolveColor('blue.600'));
+    }, [isReady, colorScheme]);
+
+    useEffect(() => {
         if (isReady && autoplay && !waveform.current?.isPlaying()) {
             switchActiveWidget();
             waveform.current?.play();
@@ -371,7 +385,7 @@ const AudioViewer = ({
                 id: id.toString(),
                 drag: editable,
                 resize: editable,
-                color: start > end ? theme`colors.red.500` : theme`colors.blue.500`,
+                color: start > end ? cssColor('red.500') : cssColor('blue.500'),
             });
         }
     }, [isReady, windows, editable]);

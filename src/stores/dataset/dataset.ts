@@ -23,6 +23,7 @@ import { makeColumnsColorTransferFunctions } from './colorTransferFunctionFactor
 import { makeColumn } from './columnFactory';
 import { makeColumnsStats } from './statisticsFactory';
 import websocketService from '../../services/websocket';
+import { subscribeColorScheme } from '../../systems/theme/colorScheme';
 
 export type CallbackOrData<T> = ((data: T) => T) | T;
 
@@ -588,6 +589,9 @@ useDataset.subscribe(
 );
 
 useColors.subscribe(useDataset.getState().recomputeColorTransferFunctions);
+
+// the color of missing values depends on the color scheme
+subscribeColorScheme(() => useDataset.getState().recomputeColorTransferFunctions());
 
 useDataset.subscribe(
     (state) => state.selectedIndices,

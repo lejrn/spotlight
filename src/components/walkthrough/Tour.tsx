@@ -1,6 +1,7 @@
 import type { ComponentProps, FunctionComponent } from 'react';
 import ReactJoyride from 'react-joyride';
 import { theme } from 'twin.macro';
+import { cssColor } from '../../styles/colors';
 
 type JoyrideProps = ComponentProps<typeof ReactJoyride>;
 
@@ -15,9 +16,9 @@ const Tour: FunctionComponent<JoyrideProps> = (props) => {
         <ReactJoyride
             styles={{
                 options: {
-                    primaryColor: theme`colors.green.600`,
-                    textColor: theme`colors.midnight.600`,
-                    overlayColor: theme`colors.gray.900`,
+                    primaryColor: cssColor('green.600'),
+                    textColor: cssColor('midnight.600'),
+                    overlayColor: cssColor('gray.900'),
                     beaconSize: 30,
                 },
                 tooltip: {
@@ -38,11 +39,11 @@ const Tour: FunctionComponent<JoyrideProps> = (props) => {
                     width: theme`width[2.5]`,
                     padding: theme`padding.2`,
                     strokeWidth: 1,
-                    stroke: theme`colors.midnight.600`,
-                    fill: theme`colors.midnight.600`,
+                    stroke: cssColor('midnight.600'),
+                    fill: cssColor('midnight.600'),
                 },
                 buttonSkip: {
-                    color: theme`colors.gray.700`,
+                    color: cssColor('gray.700'),
                 },
             }}
             locale={{
