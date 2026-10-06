@@ -1,55 +1,8 @@
 import * as React from 'react';
 import { FunctionComponent, useCallback, useContext, useMemo } from 'react';
 import { Dataset, Sorting, useDataset } from '../../../stores/dataset';
-import { TableData } from '../../../types';
+import { sortIndices } from '../sortIndices';
 import { useTableView } from './tableViewContext';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const isNothing = (value: any) => {
-    return value === null || Number.isNaN(value);
-};
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const compareRowValues = (a: any, b: any) => {
-    if (a instanceof Array && b instanceof Array) {
-        for (let i = 0; i < a.length; ++i) {
-            if (a[i] > b[i]) return 1;
-            if (a[i] < b[i]) return -1;
-        }
-        return 0;
-    }
-    // value > undefined (lazy value) > nothing (null/NaN)
-    if (isNothing(b) && !isNothing(a)) return 1;
-    if (isNothing(a) && !isNothing(b)) return -1;
-    if (b === undefined && a !== undefined) return 1;
-    if (a === undefined && b !== undefined) return -1;
-    if (a > b) return 1;
-    if (b > a) return -1;
-    return 0;
-};
-
-const sortIndices = (
-    data: TableData,
-    indices: ArrayLike<number>,
-    sortColumns: [string, Sorting][]
-): Int32Array => {
-    const sortKeys = sortColumns.map(([columnKey, sorting]): [string, number] => [
-        columnKey,
-        sorting === 'ASC' ? 1 : -1,
-    ]);
-
-    return new Int32Array(indices).sort((a, b) => {
-        let comp = 0;
-        let sortingIndex = 0;
-
-        while (comp === 0 && sortingIndex < sortKeys.length) {
-            const [key, dir] = sortKeys[sortingIndex];
-            sortingIndex += 1;
-            comp = dir * compareRowValues(data[key]?.[a], data[key]?.[b]);
-        }
-        return comp;
-    });
-};
 
 type SortingContextState = {
     sorting: [string, Sorting][];
